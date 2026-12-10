@@ -77,6 +77,8 @@ jobs:
           API_FOOTBALL_CHAVE: chave-de-mentira
           API_FOOTBALL_COLETAS_POR_PERIODO: '100'
           ADVERSARIO_ESCALACAO_MONITOR_INTERVALO: PT10S
+          # Caixa de e-mail de teste, que o Playwright lê para abrir convites (T037).
+          MAILPIT_PORTA_API: '8025'
           # WhatsApp de mentira, que o Playwright sobe (nunca o real no CI). Segredos só deste job.
           WHATSAPP_URL: http://localhost:8092/v27.0
           WHATSAPP_NUMERO_ID: '1'

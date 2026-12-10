@@ -1,0 +1,83 @@
+<div class="detalhe">
+  <section class="dados" aria-label="Dados e acesso">
+    <form [formGroup]="formulario" (ngSubmit)="salvar()" novalidate>
+      <mat-form-field>
+        <mat-label>Nome</mat-label>
+        <input matInput formControlName="nome" autocomplete="off" />
+        <mat-error>Informe o nome, com até 120 letras.</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Perfil</mat-label>
+        <mat-select formControlName="perfil">
+          @for (p of perfis; track p) {
+            <mat-option [value]="p">{{ rotulo[p] }}</mat-option>
+          }
+        </mat-select>
+        @if (euMesmo()) {
+          <mat-hint>Só outro gestor muda o seu perfil.</mat-hint>
+        }
+      </mat-form-field>
+      <button mat-flat-button type="submit" [disabled]="ocupado()">Salvar</button>
+    </form>
+
+    @if (erro(); as mensagem) {
+      <p class="erro" role="alert"><app-icone nome="alerta" />{{ mensagem }}</p>
+    }
+
+    <div class="acesso">
+      @if (usuario().situacao === 'INATIVO') {
+        <button mat-stroked-button type="button" [disabled]="ocupado()" (click)="reativar()">
+          <app-icone nome="restaurar" />Devolver o acesso
+        </button>
+      } @else if (confirmando()) {
+        <p>
+          {{
+            convidado()
+              ? 'O link enviado deixa de funcionar.'
+              : 'A pessoa sai de todos os aparelhos e não entra mais. O que ela registrou continua.'
+          }}
+        </p>
+        <button
+          mat-flat-button
+          type="button"
+          class="perigo"
+          [disabled]="ocupado()"
+          (click)="desativar()"
+        >
+          {{ convidado() ? 'Confirmar cancelamento' : 'Confirmar encerramento' }}
+        </button>
+        <button mat-button type="button" (click)="confirmando.set(false)">Voltar</button>
+      } @else {
+        @if (convidado()) {
+          @if (usuario().conviteVenceEm; as vence) {
+            <p>O convite vale até {{ dataEHora(vence) }}.</p>
+          }
+          <button mat-stroked-button type="button" [disabled]="ocupado()" (click)="reenviar()">
+            <app-icone nome="enviar" />Reenviar convite
+          </button>
+        }
+        @if (!euMesmo()) {
+          <button mat-button type="button" class="encerrar" (click)="confirmando.set(true)">
+            {{ convidado() ? 'Cancelar convite' : 'Encerrar o acesso' }}
+          </button>
+        }
+      }
+    </div>
+  </section>
+
+  <section class="historico" aria-label="Histórico do acesso">
+    <h3>Histórico</h3>
+    @if (historico(); as lista) {
+      <ol>
+        @for (e of lista; track e.id) {
+          <li>
+            <strong>{{ descricaoDo(e) }}</strong>
+            <span>{{ dataEHora(e.ocorridoEm) }}{{ e.autor ? ' · ' + e.autor : '' }}</span>
+          </li>
+        } @empty {
+          <li><span>Sem mudanças registradas.</span></li>
+        }
+      </ol>
+    }
+  </section>
+</div>

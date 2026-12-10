@@ -14,6 +14,17 @@ export const routes: Routes = [
     loadComponent: () => import('./features/login/login'),
   },
   {
+    path: 'esqueci-a-senha',
+    title: `Esqueci a senha · ${TITULO}`,
+    loadComponent: () => import('./features/login/esqueci-a-senha'),
+  },
+  {
+    // Sem guard: o link do e-mail vale mesmo com outra pessoa logada no aparelho.
+    path: 'definir-senha',
+    title: `Definir a senha · ${TITULO}`,
+    loadComponent: () => import('./features/login/definir-senha'),
+  },
+  {
     path: 'acesso-negado',
     title: `Acesso negado · ${TITULO}`,
     loadComponent: () => import('./features/acesso-negado/acesso-negado'),
@@ -207,6 +218,11 @@ export const routes: Routes = [
         canActivate: [perfilGuard],
         data: { perfis: ['GESTOR', 'ANALISTA'] satisfies Perfil[] },
         loadComponent: () => import('./features/fontes/saude-das-fontes'),
+      },
+      {
+        path: 'minha-conta',
+        title: `Minha conta · ${TITULO}`,
+        loadComponent: () => import('./features/minha-conta/minha-conta'),
       },
       {
         path: 'usuarios',

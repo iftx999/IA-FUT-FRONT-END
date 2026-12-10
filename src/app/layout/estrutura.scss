@@ -137,6 +137,21 @@ nav a.ativo .icone {
   backdrop-filter: blur(4px);
 }
 
+.conta {
+  display: flex;
+  flex: 1;
+  gap: 0.625rem;
+  align-items: center;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 0.625rem;
+}
+
+.conta:hover strong {
+  text-decoration: underline;
+}
+
 .usuario-texto {
   flex: 1;
 }

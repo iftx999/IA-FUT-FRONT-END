@@ -7,14 +7,14 @@ import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
-import { PaginaRespostaUsuarioResposta } from '../../models/pagina-resposta-usuario-resposta';
+import { PaginaRespostaUsuarioDoClubeResposta } from '../../models/pagina-resposta-usuario-do-clube-resposta';
 
 export interface ListarUsuarios$Params {
   pagina?: number;
   tamanho?: number;
 }
 
-export function listarUsuarios(http: HttpClient, rootUrl: string, params?: ListarUsuarios$Params, context?: HttpContext): Observable<StrictHttpResponse<PaginaRespostaUsuarioResposta>> {
+export function listarUsuarios(http: HttpClient, rootUrl: string, params?: ListarUsuarios$Params, context?: HttpContext): Observable<StrictHttpResponse<PaginaRespostaUsuarioDoClubeResposta>> {
   const rb = new RequestBuilder(rootUrl, listarUsuarios.PATH, 'get');
   if (params) {
     rb.query('pagina', params.pagina, {});
@@ -26,7 +26,7 @@ export function listarUsuarios(http: HttpClient, rootUrl: string, params?: Lista
   ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
-      return r as StrictHttpResponse<PaginaRespostaUsuarioResposta>;
+      return r as StrictHttpResponse<PaginaRespostaUsuarioDoClubeResposta>;
     })
   );
 }

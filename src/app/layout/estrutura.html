@@ -33,11 +33,18 @@
 
     @if (sessao.usuario(); as u) {
       <div class="usuario">
-        <span class="avatar">{{ iniciais(u.nome) }}</span>
-        <span class="usuario-texto">
-          <strong>{{ u.nome }}</strong>
-          <span>{{ rotuloPerfil[u.perfil] }}</span>
-        </span>
+        <a
+          class="conta"
+          routerLink="/minha-conta"
+          [attr.aria-label]="'Minha conta: ' + u.nome"
+          (click)="fecharMenu()"
+        >
+          <span class="avatar">{{ iniciais(u.nome) }}</span>
+          <span class="usuario-texto">
+            <strong>{{ u.nome }}</strong>
+            <span>{{ rotuloPerfil[u.perfil] }}</span>
+          </span>
+        </a>
         <div class="acoes-usuario">
           <app-sino tom="escuro" />
           <button

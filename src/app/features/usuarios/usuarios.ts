@@ -1,118 +1,72 @@
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { MatButton } from '@angular/material/button';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { ApiConfiguration } from '../../api/api-configuration';
 import { listarUsuarios } from '../../api/fn/usuarios/listar-usuarios';
-import { PaginaRespostaUsuarioResposta } from '../../api/models';
+import { ConviteResposta, PaginaRespostaUsuarioDoClubeResposta } from '../../api/models';
+import { Icone } from '../../compartilhado/icone';
 import { ROTULO_PERFIL, iniciais } from '../../core/auth/perfis';
+import { Sessao } from '../../core/auth/sessao';
+import { Convite } from './convite';
+import { situacaoDe } from './rotulos';
+import { Mudanca, UsuarioDetalhe, avisoDoConvite } from './usuario-detalhe';
 
 const TAMANHO_PAGINA = 20;
 
+/** Quem acessa o clube: convidar, mudar perfil e encerrar o acesso (rota /usuarios, só GESTOR). */
 @Component({
   selector: 'app-usuarios',
-  imports: [MatPaginator],
+  imports: [MatButton, MatPaginator, Icone, Convite, UsuarioDetalhe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <header class="pagina-topo">
-      <div>
-        <h1>Usuários</h1>
-        @if (pagina(); as p) {
-          <p class="subtitulo">
-            {{ p.totalItens }} {{ p.totalItens === 1 ? 'pessoa' : 'pessoas' }} com acesso ao clube
-          </p>
-        }
-      </div>
-    </header>
-    @if (erro()) {
-      <p class="painel painel-corpo" role="alert">
-        Não foi possível carregar os usuários. Recarregue a página.
-      </p>
-    }
-    @if (pagina(); as p) {
-      <section class="painel">
-        <ul class="lista">
-          @for (u of p.itens; track u.id) {
-            <li>
-              <span class="avatar">{{ iniciais(u.nome) }}</span>
-              <span class="pessoa">
-                <strong>{{ u.nome }}</strong>
-                <span>{{ u.email }}</span>
-              </span>
-              <span class="perfil">{{ rotuloPerfil[u.perfil] }}</span>
-            </li>
-          } @empty {
-            <li class="vazio">Nenhum usuário.</li>
-          }
-        </ul>
-        @if (p.totalPaginas > 1) {
-          <mat-paginator
-            [length]="p.totalItens"
-            [pageSize]="p.tamanho"
-            [pageIndex]="p.pagina"
-            [hidePageSize]="true"
-            (page)="mudarPagina($event)"
-          />
-        }
-      </section>
-    }
-  `,
-  styles: `
-    .lista {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-    li {
-      display: flex;
-      gap: 0.875rem;
-      align-items: center;
-      padding: 0.875rem 1.125rem;
-      border-bottom: 1px solid var(--gf-borda-suave);
-    }
-    li:last-child {
-      border-bottom: 0;
-    }
-    .pessoa {
-      display: flex;
-      flex: 1;
-      flex-direction: column;
-      min-width: 0;
-    }
-    .pessoa span {
-      overflow: hidden;
-      font-size: 0.875rem;
-      color: var(--gf-tinta-suave);
-      text-overflow: ellipsis;
-    }
-    .perfil {
-      padding: 0.1875rem 0.625rem;
-      font-size: 0.8125rem;
-      font-weight: 600;
-      white-space: nowrap;
-      color: var(--gf-gramado);
-      background: var(--gf-trilho);
-      border-radius: 999px;
-    }
-    .vazio {
-      color: var(--gf-tinta-suave);
-    }
-  `,
+  templateUrl: './usuarios.html',
+  styleUrl: './usuarios.scss',
 })
 export default class Usuarios implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly raiz = inject(ApiConfiguration).rootUrl;
+  protected readonly eu = inject(Sessao).usuario;
 
   protected readonly rotuloPerfil = ROTULO_PERFIL;
   protected readonly iniciais = iniciais;
-  protected readonly pagina = signal<PaginaRespostaUsuarioResposta | null>(null);
+  protected readonly situacaoDe = situacaoDe;
+  protected readonly pagina = signal<PaginaRespostaUsuarioDoClubeResposta | null>(null);
   protected readonly erro = signal(false);
+  protected readonly convidando = signal(false);
+  protected readonly aberto = signal<string | null>(null);
+  protected readonly aviso = signal<string | null>(null);
 
   ngOnInit(): void {
     this.carregar(0);
   }
 
   protected mudarPagina(evento: PageEvent): void {
+    this.aberto.set(null);
     this.carregar(evento.pageIndex);
+  }
+
+  protected alternar(id: string): void {
+    this.aviso.set(null);
+    this.aberto.update((atual) => (atual === id ? null : id));
+  }
+
+  protected abrirConvite(): void {
+    this.aviso.set(null);
+    this.convidando.set(true);
+  }
+
+  protected aoConvidar(convite: ConviteResposta): void {
+    this.convidando.set(false);
+    this.aviso.set(avisoDoConvite(convite).aviso);
+    this.carregar(this.pagina()?.pagina ?? 0);
+  }
+
+  /** Troca só a linha: recarregar fecharia o painel aberto e mudaria a ordem durante a edição. */
+  protected aoMudar({ usuario, aviso }: Mudanca): void {
+    this.aviso.set(aviso);
+    this.pagina.update(
+      (p) => p && { ...p, itens: p.itens.map((u) => (u.id === usuario.id ? usuario : u)) },
+    );
   }
 
   private carregar(numero: number): void {

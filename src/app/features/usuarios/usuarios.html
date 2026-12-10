@@ -1,0 +1,81 @@
+<header class="pagina-topo">
+  <div>
+    <h1>Usuários</h1>
+    @if (pagina(); as p) {
+      <p class="subtitulo">
+        {{ p.totalItens }} {{ p.totalItens === 1 ? 'pessoa' : 'pessoas' }} no clube, com convites e
+        acessos encerrados
+      </p>
+    }
+  </div>
+  @if (!convidando()) {
+    <button mat-flat-button type="button" (click)="abrirConvite()">
+      <app-icone nome="mais" />Convidar pessoa
+    </button>
+  }
+</header>
+
+@if (aviso(); as texto) {
+  <p class="aviso" role="status">{{ texto }}</p>
+}
+
+@if (convidando()) {
+  <app-convite
+    class="convite"
+    (convidado)="aoConvidar($event)"
+    (cancelado)="convidando.set(false)"
+  />
+}
+
+@if (erro()) {
+  <p class="painel painel-corpo" role="alert">
+    Não foi possível carregar os usuários. Recarregue a página.
+  </p>
+}
+
+@if (pagina(); as p) {
+  <section class="painel" aria-label="Pessoas com acesso">
+    <ul class="lista">
+      @for (u of p.itens; track u.id) {
+        <li>
+          <button
+            type="button"
+            class="linha"
+            [class.inativo]="u.situacao === 'INATIVO'"
+            [attr.aria-expanded]="aberto() === u.id"
+            (click)="alternar(u.id)"
+          >
+            <span class="avatar">{{ iniciais(u.nome) }}</span>
+            <span class="pessoa">
+              <strong>{{ u.nome }}{{ u.id === eu()?.id ? ' (você)' : '' }}</strong>
+              <span>{{ u.email }}</span>
+            </span>
+            <span class="etiquetas">
+              @if (situacaoDe(u); as s) {
+                <span class="situacao" [class.pendente]="u.situacao === 'CONVIDADO'">{{ s }}</span>
+              }
+              <span class="perfil">{{ rotuloPerfil[u.perfil] }}</span>
+            </span>
+            <app-icone [nome]="aberto() === u.id ? 'subir' : 'descer'" />
+          </button>
+          @if (aberto() === u.id) {
+            <app-usuario-detalhe
+              [usuario]="u"
+              [euMesmo]="u.id === eu()?.id"
+              (mudou)="aoMudar($event)"
+            />
+          }
+        </li>
+      }
+    </ul>
+    @if (p.totalPaginas > 1) {
+      <mat-paginator
+        [length]="p.totalItens"
+        [pageSize]="p.tamanho"
+        [pageIndex]="p.pagina"
+        [hidePageSize]="true"
+        (page)="mudarPagina($event)"
+      />
+    }
+  </section>
+}

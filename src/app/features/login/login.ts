@@ -1,32 +1,34 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatButton, MatIconButton } from '@angular/material/button';
-import { MatError, MatFormField, MatLabel, MatSuffix } from '@angular/material/form-field';
+import { MatButton } from '@angular/material/button';
+import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { CampoDeSenha } from '../../compartilhado/campo-de-senha';
+import { mensagemDoErro } from '../../compartilhado/erro-da-api';
 import { Icone } from '../../compartilhado/icone';
 import { destinoSeguro, rotaInicial } from '../../core/auth/perfis';
 import { Sessao } from '../../core/auth/sessao';
-import { DesenhoCampo } from '../../layout/desenho-campo';
+import { Entrada } from '../../layout/entrada';
 
 @Component({
   selector: 'app-login',
   imports: [
     ReactiveFormsModule,
     MatButton,
-    MatIconButton,
     MatFormField,
     MatLabel,
     MatError,
-    MatSuffix,
     MatInput,
     Icone,
-    DesenhoCampo,
+    RouterLink,
+    CampoDeSenha,
+    Entrada,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './login.html',
-  styleUrl: './login.scss',
+  styleUrl: './formulario.scss',
 })
 export default class Login {
   private readonly sessao = inject(Sessao);
@@ -35,7 +37,6 @@ export default class Login {
 
   protected readonly enviando = signal(false);
   protected readonly erro = signal<string | null>(null);
-  protected readonly senhaVisivel = signal(false);
 
   protected readonly formulario = inject(NonNullableFormBuilder).group({
     email: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
@@ -61,7 +62,7 @@ export default class Login {
         this.erro.set(
           falha instanceof HttpErrorResponse && falha.status === 401
             ? 'E-mail ou senha inválidos.'
-            : 'Não foi possível entrar agora. Tente novamente.',
+            : mensagemDoErro(falha, 'Não foi possível entrar agora. Tente novamente.'),
         );
       },
     });

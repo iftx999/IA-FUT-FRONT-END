@@ -7,13 +7,13 @@ import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
-import { UsuarioResposta } from '../../models/usuario-resposta';
+import { UsuarioDoClubeResposta } from '../../models/usuario-do-clube-resposta';
 
 export interface ObterUsuario$Params {
   id: string;
 }
 
-export function obterUsuario(http: HttpClient, rootUrl: string, params: ObterUsuario$Params, context?: HttpContext): Observable<StrictHttpResponse<UsuarioResposta>> {
+export function obterUsuario(http: HttpClient, rootUrl: string, params: ObterUsuario$Params, context?: HttpContext): Observable<StrictHttpResponse<UsuarioDoClubeResposta>> {
   const rb = new RequestBuilder(rootUrl, obterUsuario.PATH, 'get');
   if (params) {
     rb.path('id', params.id, {});
@@ -24,7 +24,7 @@ export function obterUsuario(http: HttpClient, rootUrl: string, params: ObterUsu
   ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
-      return r as StrictHttpResponse<UsuarioResposta>;
+      return r as StrictHttpResponse<UsuarioDoClubeResposta>;
     })
   );
 }
