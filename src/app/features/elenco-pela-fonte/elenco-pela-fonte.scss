@@ -1,0 +1,275 @@
+:host {
+  display: block;
+}
+
+.voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.25rem;
+  font-size: 0.85rem;
+  color: var(--gf-tinta-suave);
+  text-decoration: none;
+
+  app-icone {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+
+.erro {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  color: var(--gf-tinta);
+
+  app-icone {
+    flex: none;
+    color: var(--status-critico, #b3261e);
+  }
+}
+
+.sem-vinculo {
+  display: flex;
+  gap: 1rem;
+  max-width: 46rem;
+
+  > app-icone {
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    color: var(--gf-tinta-suave);
+  }
+
+  h2 {
+    margin: 0 0 0.35rem;
+  }
+
+  p {
+    margin: 0 0 1rem;
+    color: var(--gf-tinta-suave);
+  }
+}
+
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--gf-borda);
+}
+
+.temporada {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  mat-form-field {
+    width: 12rem;
+  }
+}
+
+.aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 1rem 1.25rem 0;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  border-radius: 0.625rem;
+  color: var(--status-atencao);
+  background: var(--status-atencao-fundo);
+
+  app-icone {
+    flex: none;
+    width: 1.15rem;
+    height: 1.15rem;
+    margin-top: 0.1rem;
+  }
+}
+
+.setor {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 1.5rem 1.25rem 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gf-tinta-suave);
+
+  small {
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+}
+
+.atletas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 34rem), 1fr));
+  column-gap: 1.5rem;
+  margin: 0;
+  padding: 0 1.25rem;
+  list-style: none;
+
+  > li {
+    border-bottom: 1px solid var(--gf-borda);
+
+    &.aberta {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+.linha {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 3.75rem;
+  padding: 0.5rem 0;
+}
+
+.no-elenco .camisa {
+  background: var(--status-bom);
+}
+
+.quem {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+
+  strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+small {
+  font-size: 0.8rem;
+  color: var(--gf-tinta-suave);
+}
+
+.estado {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.selo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  border-radius: 999px;
+  text-decoration: none;
+
+  app-icone {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+
+  &.no-elenco {
+    color: var(--status-bom);
+    background: var(--status-bom-fundo);
+  }
+
+  &.fora {
+    color: var(--gf-tinta-suave);
+    background: var(--gf-trilho);
+  }
+}
+
+.confirmar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin: 0 0 1rem 3.6rem;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: var(--gf-trilho);
+
+  mat-form-field {
+    flex: 1 1 14rem;
+  }
+
+  .botoes {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.4rem;
+  }
+
+  .dica {
+    flex-basis: 100%;
+    margin: 0;
+  }
+}
+
+.erro-linha {
+  margin: 0 0 0.75rem 3.6rem;
+  font-size: 0.85rem;
+  color: var(--status-critico, #b3261e);
+}
+
+.vazio,
+.dica {
+  font-size: 0.85rem;
+  color: var(--gf-tinta-suave);
+}
+
+.vazio {
+  padding: 1.5rem 1.25rem;
+}
+
+section.painel {
+  padding-bottom: 1rem;
+}
+
+@media (max-width: 600px) {
+  .barra {
+    padding: 1rem;
+  }
+
+  .atletas,
+  .setor {
+    padding: 0 1rem;
+    margin-inline: 0;
+  }
+
+  .setor {
+    margin-top: 1.25rem;
+  }
+
+  .linha {
+    gap: 0.625rem;
+  }
+
+  .estado {
+    flex: none;
+    max-width: 50%;
+  }
+
+  .confirmar,
+  .erro-linha {
+    margin-left: 0;
+  }
+
+  .temporada {
+    flex: 1 1 100%;
+
+    mat-form-field {
+      flex: 1;
+      width: auto;
+    }
+  }
+}

@@ -1,0 +1,161 @@
+<header class="pagina-topo">
+  <div>
+    <h1>Departamento médico</h1>
+    <p class="subtitulo">Lesões e tratamentos do elenco</p>
+  </div>
+  <a mat-stroked-button routerLink="/departamento-medico/acessos">
+    <app-icone nome="historico" />Acessos ao dado médico
+  </a>
+</header>
+
+<p class="aviso-lgpd">
+  <app-icone nome="cadeado" />
+  Dado de saúde (LGPD). Só o perfil médico vê diagnóstico e tratamento; os demais veem apenas o
+  status do atleta e a previsão de retorno. Cada leitura fica registrada.
+</p>
+
+<section class="resumo" aria-label="Resumo do departamento médico">
+  <div class="painel kpi critico">
+    <span><i class="ponto"></i>Lesionados</span>
+    <strong>{{ lesoes() && visao() === 'ABERTAS' ? contagem().ativas : '–' }}</strong>
+  </div>
+  <div class="painel kpi atencao">
+    <span><i class="ponto"></i>Em retorno</span>
+    <strong>{{ lesoes() && visao() === 'ABERTAS' ? contagem().emRetorno : '–' }}</strong>
+  </div>
+  <div class="painel kpi">
+    <span><i class="ponto"></i>Sem previsão de retorno</span>
+    <strong>{{ lesoes() && visao() === 'ABERTAS' ? contagem().semPrevisao : '–' }}</strong>
+  </div>
+</section>
+
+<div class="grade">
+  <section class="painel" aria-labelledby="titulo-lesoes">
+    <div class="painel-titulo">
+      <h2 id="titulo-lesoes">Lesões</h2>
+      <mat-button-toggle-group
+        class="segmentado"
+        [value]="visao()"
+        (change)="mudarVisao($event.value)"
+        aria-label="Quais lesões mostrar"
+        hideSingleSelectionIndicator
+      >
+        <mat-button-toggle value="ABERTAS">Em aberto</mat-button-toggle>
+        <mat-button-toggle value="LIBERADAS">Liberadas</mat-button-toggle>
+      </mat-button-toggle-group>
+    </div>
+    @if (lesoes(); as lista) {
+      <ul class="lista">
+        @for (l of lista; track l.id) {
+          <li>
+            <a class="item" [routerLink]="['/departamento-medico/lesoes', l.id]">
+              <span class="faixa {{ situacoes[l.situacao].grupo }}" aria-hidden="true"></span>
+              <span class="camisa">{{ siglaPosicao(l.atleta.posicao) }}</span>
+              <span class="quem">
+                <strong>{{ l.atleta.nome }}</strong>
+                <span class="tipo">{{ l.tipo }}</span>
+              </span>
+              <span class="quando">
+                <span class="rotulo">Desde</span>
+                {{ dataBr(l.data).slice(0, 5) }} · {{ tempoDesde(l.data) }}
+              </span>
+              <span class="quando">
+                @if (l.situacao === 'LIBERADA') {
+                  <span class="rotulo">Alta</span>
+                  {{ l.liberadaEm ? dataBr(l.liberadaEm) : '–' }}
+                } @else {
+                  <span class="rotulo">Retorno</span>
+                  <span [class.sem-previsao]="!l.previsaoRetorno">{{
+                    rotuloPrevisao(l.previsaoRetorno)
+                  }}</span>
+                }
+              </span>
+              <span class="selo {{ situacoes[l.situacao].grupo }}">{{
+                situacoes[l.situacao].rotulo
+              }}</span>
+              <app-icone nome="direita" class="seta" />
+            </a>
+          </li>
+        } @empty {
+          <li class="vazio">
+            {{
+              visao() === 'ABERTAS'
+                ? 'Nenhuma lesão em aberto. Elenco sem restrição médica.'
+                : 'Nenhuma lesão liberada ainda.'
+            }}
+          </li>
+        }
+      </ul>
+      @if (total() > lista.length) {
+        <p class="nota">Mostrando {{ lista.length }} de {{ total() }}.</p>
+      }
+    } @else {
+      <p class="painel-corpo nota">Carregando…</p>
+    }
+  </section>
+
+  <section class="painel" aria-labelledby="titulo-registrar">
+    <div class="painel-titulo"><h2 id="titulo-registrar">Registrar lesão</h2></div>
+    <form
+      class="painel-corpo formulario-grade"
+      [formGroup]="formulario"
+      (ngSubmit)="registrar()"
+      novalidate
+    >
+      <mat-form-field>
+        <mat-label>Atleta</mat-label>
+        <mat-select formControlName="atletaId">
+          @for (a of atletas(); track a.id) {
+            <mat-option [value]="a.id">{{ siglaPosicao(a.posicao) }} · {{ a.nome }}</mat-option>
+          }
+        </mat-select>
+        @if (formulario.controls.atletaId.invalid) {
+          <mat-error>Escolha o atleta.</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Tipo de lesão</mat-label>
+        <input
+          matInput
+          formControlName="tipo"
+          maxlength="120"
+          autocomplete="off"
+          placeholder="Ex.: Lesão muscular grau 1 na coxa direita"
+        />
+        @if (formulario.controls.tipo.invalid) {
+          <mat-error>Descreva a lesão (até 120 caracteres).</mat-error>
+        }
+      </mat-form-field>
+      <div class="duas">
+        <mat-form-field>
+          <mat-label>Data da lesão</mat-label>
+          <input matInput type="date" formControlName="data" [max]="hoje" />
+          @if (formulario.controls.data.invalid) {
+            <mat-error>Informe a data.</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Previsão de retorno</mat-label>
+          <input
+            matInput
+            type="date"
+            formControlName="previsaoRetorno"
+            [min]="formulario.controls.data.value"
+          />
+          <mat-hint>Opcional</mat-hint>
+        </mat-form-field>
+      </div>
+      @if (erro(); as e) {
+        <p class="erro" role="alert">{{ e }}</p>
+      }
+      <p class="nota">
+        O atleta passa a aparecer como lesionado para todo o clube, sem o diagnóstico.
+      </p>
+      <div class="acoes">
+        <button mat-flat-button type="submit" [disabled]="salvando()">
+          <app-icone nome="mais" />Registrar lesão
+        </button>
+      </div>
+    </form>
+  </section>
+</div>

@@ -1,0 +1,99 @@
+:host {
+  display: block;
+}
+
+.grafico {
+  position: relative;
+  margin: 0;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.grade {
+  stroke: var(--gf-borda-suave);
+  stroke-width: 1;
+}
+
+.base {
+  stroke: var(--gf-borda);
+  stroke-width: 1;
+}
+
+.eixo {
+  font-size: 11px;
+  fill: var(--gf-tinta-suave);
+  font-variant-numeric: tabular-nums;
+}
+
+.barra {
+  fill: var(--gf-destaque);
+  transition: opacity 120ms;
+}
+
+.barra.apagada {
+  opacity: 0.35;
+}
+
+.jogo circle {
+  fill: var(--gf-tinta);
+}
+
+.jogo text {
+  font-size: 8px;
+  font-weight: 700;
+  fill: var(--gf-superficie);
+}
+
+.alvo {
+  fill: transparent;
+  cursor: default;
+}
+
+.alvo:focus-visible {
+  outline: none;
+  stroke: var(--gf-destaque);
+  stroke-width: 2;
+}
+
+.dica {
+  position: absolute;
+  top: 0;
+  display: grid;
+  gap: 0.125rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  color: var(--gf-tinta);
+  background: var(--gf-superficie);
+  border: 1px solid var(--gf-borda);
+  border-radius: 0.5rem;
+  box-shadow: var(--gf-sombra);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+figcaption {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--gf-tinta-suave);
+}
+
+.marca-jogo {
+  display: inline-grid;
+  place-items: center;
+  width: 0.875rem;
+  height: 0.875rem;
+  font-size: 0.5625rem;
+  font-weight: 700;
+  color: var(--gf-superficie);
+  background: var(--gf-tinta);
+  border-radius: 50%;
+}

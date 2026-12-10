@@ -1,0 +1,198 @@
+<header class="pagina-topo">
+  <div>
+    <h1>Calendário</h1>
+    <p class="subtitulo">Jogos do {{ clube()?.nome ?? 'clube' }}</p>
+  </div>
+  <div class="acoes-topo">
+    <a mat-stroked-button routerLink="/calendario/classificacao">
+      <app-icone nome="tabela" />
+      Classificação
+    </a>
+    <a mat-stroked-button routerLink="/calendario/competicoes">
+      <app-icone nome="trofeu" />
+      Competições
+    </a>
+    @if (podeEditar && competicoes()?.length) {
+      <a mat-flat-button routerLink="/calendario/partidas/nova">
+        <app-icone nome="mais" />
+        Nova partida
+      </a>
+    }
+  </div>
+</header>
+
+@if (proximo(); as p) {
+  <a class="destaque" [routerLink]="['/calendario/partidas', p.id]" aria-label="Próximo jogo">
+    <app-desenho-campo class="linhas" />
+    <div class="destaque-topo">
+      <span class="sobretitulo">{{
+        p.situacao === 'EM_ANDAMENTO' ? 'Ao vivo' : 'Próximo jogo'
+      }}</span>
+      <span class="chip">{{ p.competicao.nome }} · {{ rotuloRodada(p.rodada) }}</span>
+    </div>
+    <div class="confronto">
+      <div class="lado">
+        <app-escudo-time
+          tamanho="grande"
+          [sigla]="p.mandante.sigla"
+          [nosso]="p.mandante.id === timeDoClube()"
+        />
+        <div>
+          <strong>{{ p.mandante.nome }}</strong>
+          <span>Mandante</span>
+        </div>
+      </div>
+      <div class="meio">
+        @if (p.situacao === 'EM_ANDAMENTO') {
+          <div class="placar-ao-vivo">{{ p.golsMandante }} × {{ p.golsVisitante }}</div>
+        } @else {
+          <div class="versus">×</div>
+        }
+        <div class="quando">{{ dataPorExtenso(p.dataHora) }}</div>
+        <div class="falta">{{ distanciaEmDias(p.dataHora) }}</div>
+      </div>
+      <div class="lado direita">
+        <app-escudo-time
+          tamanho="grande"
+          [sigla]="p.visitante.sigla"
+          [nosso]="p.visitante.id === timeDoClube()"
+        />
+        <div>
+          <strong>{{ p.visitante.nome }}</strong>
+          <span>Visitante</span>
+        </div>
+      </div>
+    </div>
+  </a>
+} @else if (proximo() === null && competicoes()?.length === 0) {
+  <section class="painel painel-corpo comecar">
+    <app-icone nome="trofeu" />
+    <div>
+      <h2>Comece pelas competições</h2>
+      <p class="subtitulo">
+        @if (podeEditar) {
+          Cadastre as competições da temporada para lançar as partidas.
+        } @else {
+          Nenhuma competição cadastrada ainda.
+        }
+      </p>
+    </div>
+    @if (podeEditar) {
+      <a mat-flat-button routerLink="/calendario/competicoes">Cadastrar competição</a>
+    }
+  </section>
+}
+
+<section class="painel">
+  <div class="filtros">
+    <mat-button-toggle-group
+      class="segmentado"
+      [value]="periodo()"
+      (change)="mudarPeriodo($event.value)"
+      aria-label="Período"
+      hideSingleSelectionIndicator
+    >
+      <mat-button-toggle value="PROXIMAS">Próximos</mat-button-toggle>
+      <mat-button-toggle value="PASSADAS">Resultados</mat-button-toggle>
+    </mat-button-toggle-group>
+    <mat-form-field class="seletor">
+      <mat-label>Competição</mat-label>
+      <mat-select [value]="competicao()" (selectionChange)="mudarCompeticao($event.value)">
+        <mat-option value="">Todas as competições</mat-option>
+        @for (c of competicoes(); track c.id) {
+          <mat-option [value]="c.id">{{ c.nome }} {{ c.temporada }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  @if (erro()) {
+    <p class="aviso-erro" role="alert">
+      <app-icone nome="alerta" />Não foi possível carregar os jogos. Recarregue a página.
+    </p>
+  }
+
+  @if (pagina(); as pg) {
+    <ul class="jogos">
+      @for (p of pg.itens; track p.id) {
+        @let d = blocoDeData(p.dataHora);
+        @let resultado = desfecho(p);
+        <li>
+          <a [routerLink]="['/calendario/partidas', p.id]">
+            <span class="data">
+              <strong>{{ d.dia }}</strong>
+              <span
+                >{{ d.mes }}<span class="semana"> · {{ d.semana }}</span></span
+              >
+            </span>
+            <span class="jogo">
+              <span class="confronto-linha">
+                <span class="time mandante">
+                  <span class="nome-time">{{ p.mandante.nome }}</span>
+                  <app-escudo-time
+                    [sigla]="p.mandante.sigla"
+                    [nosso]="p.mandante.id === timeDoClube()"
+                  />
+                </span>
+                @if (p.golsMandante !== null) {
+                  <span class="placar">{{ p.golsMandante }} × {{ p.golsVisitante }}</span>
+                } @else {
+                  <span class="placar hora">{{ d.hora }}</span>
+                }
+                <span class="time">
+                  <app-escudo-time
+                    [sigla]="p.visitante.sigla"
+                    [nosso]="p.visitante.id === timeDoClube()"
+                  />
+                  <span class="nome-time">{{ p.visitante.nome }}</span>
+                </span>
+              </span>
+              <span class="meta">
+                {{ p.competicao.nome }} · {{ rotuloRodada(p.rodada) }}
+                @if (p.golsMandante === null) {
+                  · {{ d.hora }}
+                }
+                @if (p.resultadoManual) {
+                  · <span class="manual">lançamento manual</span>
+                }
+              </span>
+            </span>
+            @if (resultado) {
+              <span class="selo" [class]="resultado">{{ rotuloDesfecho[resultado] }}</span>
+            } @else {
+              <span
+                class="selo"
+                [class.adiada]="p.situacao === 'ADIADA'"
+                [class.ao-vivo]="p.situacao === 'EM_ANDAMENTO'"
+              >
+                {{ rotuloSituacao(p.situacao) }}
+              </span>
+            }
+            <app-icone class="seta" nome="direita" />
+          </a>
+        </li>
+      } @empty {
+        <li class="vazio">
+          @if (periodo() === 'PROXIMAS') {
+            Nenhum jogo pela frente{{ competicao() ? ' nesta competição' : '' }}.
+            @if (podeEditar && competicoes()?.length) {
+              <a routerLink="/calendario/partidas/nova">Lançar partida</a>
+            }
+          } @else {
+            Nenhum resultado registrado{{ competicao() ? ' nesta competição' : '' }}.
+          }
+        </li>
+      }
+    </ul>
+
+    @if (pg.totalPaginas > 1) {
+      <mat-paginator
+        [length]="pg.totalItens"
+        [pageSize]="pg.tamanho"
+        [pageIndex]="pg.pagina"
+        [hidePageSize]="true"
+        (page)="mudarPagina($event)"
+      />
+    }
+  }
+</section>

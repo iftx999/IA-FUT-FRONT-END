@@ -1,0 +1,76 @@
+<section class="painel" aria-labelledby="titulo-importacao">
+  <div class="painel-titulo">
+    <h2 id="titulo-importacao">Importar planilha</h2>
+    <button mat-button type="button" (click)="fechar.emit()">Fechar</button>
+  </div>
+  <div class="corpo">
+    <div class="instrucoes">
+      <p>
+        Arquivo <strong>CSV</strong> com as colunas <code>atleta</code>, <code>data</code>,
+        <code>minutos</code> e <code>carga</code>; <code>sessao</code> e <code>pse</code> são
+        opcionais. Separador <code>;</code> (padrão do Excel) ou <code>,</code>, datas em
+        dd/mm/aaaa. O atleta é achado pelo nome, sem diferença de acento.
+      </p>
+      <button mat-stroked-button type="button" (click)="baixarModelo()">
+        <app-icone nome="tabela" />Baixar modelo
+      </button>
+    </div>
+
+    <div class="envio">
+      <label class="arquivo">
+        <input type="file" accept=".csv,text/csv" (change)="escolher($event)" />
+        <app-icone nome="enviar" />
+        <span>{{ arquivo()?.name ?? 'Escolher planilha (.csv)' }}</span>
+      </label>
+      <button
+        mat-flat-button
+        type="button"
+        [disabled]="enviando() || !arquivo()"
+        (click)="importar()"
+      >
+        {{ enviando() ? 'Importando…' : 'Importar' }}
+      </button>
+    </div>
+
+    @if (erro(); as e) {
+      <p class="erro" role="alert">{{ e }}</p>
+    }
+
+    @if (resultado(); as r) {
+      <div class="resultado" role="status">
+        <p class="placar">
+          <span class="ok"
+            ><strong>{{ r.importadas }}</strong> linha(s) importada(s)</span
+          >
+          @if (r.erros.length > 0) {
+            <span class="falhas"
+              ><strong>{{ r.erros.length }}</strong> com erro</span
+            >
+          }
+        </p>
+        @if (r.erros.length > 0) {
+          <table class="erros">
+            <caption>
+              Corrija estas linhas e importe de novo: as já importadas são substituídas, não
+              duplicadas.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Linha</th>
+                <th scope="col">Problema</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (e of r.erros; track e.linha) {
+                <tr>
+                  <td>{{ e.linha }}</td>
+                  <td>{{ e.mensagem }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    }
+  </div>
+</section>

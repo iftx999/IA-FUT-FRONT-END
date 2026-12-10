@@ -1,0 +1,244 @@
+<header class="pagina-topo">
+  <div>
+    <h1>Fatos verificados</h1>
+    <p class="subtitulo">
+      Todo dado que veio de fonte externa, com a origem, a data da coleta e o nível de confiança
+    </p>
+  </div>
+</header>
+
+<section class="painel filtros" aria-label="Filtros" [formGroup]="filtros">
+  <div class="campos">
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>Tipo</mat-label>
+      <mat-select formControlName="tipo">
+        @for (t of tipos; track t.valor) {
+          <mat-option [value]="t.valor">{{ t.rotulo }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>Confiança</mat-label>
+      <mat-select formControlName="confianca">
+        <mat-option value="">Todas</mat-option>
+        @for (c of confiancas; track c) {
+          <mat-option [value]="c">{{ rotuloConfianca[c] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>Situação</mat-label>
+      <mat-select formControlName="situacao">
+        <mat-option value="">Todas</mat-option>
+        @for (s of situacoes; track s) {
+          <mat-option [value]="s">{{ rotuloSituacao[s] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>Time</mat-label>
+      <mat-select formControlName="timeId">
+        <mat-option value="">Todos</mat-option>
+        @for (t of times(); track t.id) {
+          <mat-option [value]="t.id">{{ t.nome }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>Coletado de</mat-label>
+      <input matInput type="date" formControlName="de" />
+    </mat-form-field>
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>até</mat-label>
+      <input matInput type="date" formControlName="ate" />
+    </mat-form-field>
+    <button mat-button type="button" class="limpar" (click)="limpar()">Limpar</button>
+  </div>
+</section>
+
+<div class="area" [class.com-detalhe]="selecionado() !== null">
+  <section class="painel lista" aria-labelledby="titulo-lista">
+    <div class="painel-titulo">
+      <h2 id="titulo-lista">Fatos</h2>
+      @if (pagina(); as p) {
+        <span class="contador" aria-live="polite">{{ p.totalItens }}</span>
+      }
+    </div>
+
+    @if (erro()) {
+      <p class="vazio" role="alert">Não foi possível carregar os fatos.</p>
+    } @else if (pagina() === null) {
+      <p class="vazio">Carregando…</p>
+    } @else {
+      <ul class="fatos">
+        @for (f of pagina()!.itens; track f.id) {
+          <li [class.ativo]="selecionado()?.id === f.id">
+            <button
+              type="button"
+              class="fato"
+              (click)="abrir(f)"
+              [attr.aria-expanded]="selecionado()?.id === f.id"
+              [attr.aria-controls]="'detalhe-fato'"
+            >
+              <span class="marca {{ f.tipo }}" aria-hidden="true">
+                <app-icone [nome]="iconeDoTipo[f.tipo]" />
+              </span>
+              <span class="texto">
+                <span class="tipo">{{ rotuloTipo[f.tipo] }}</span>
+                <strong>{{ f.descricao }}</strong>
+                <small>{{ f.fonte.nome }} · coletado {{ momento(f.coletadoEm) }}</small>
+              </span>
+              <span class="selos">
+                <span class="confianca {{ grupoConfianca[f.confianca] }}">
+                  {{ rotuloConfianca[f.confianca] }}
+                </span>
+                @if (f.situacao !== 'VIGENTE') {
+                  <span class="confianca {{ grupoSituacao[f.situacao] }}">
+                    {{ rotuloSituacao[f.situacao] }}
+                  </span>
+                }
+                @if (f.reavaliar) {
+                  <span class="confianca neutro" title="A fonte foi desativada">Reavaliar</span>
+                }
+              </span>
+            </button>
+          </li>
+        } @empty {
+          <li class="vazio">
+            Nenhum fato com esses filtros. Os fatos entram quando uma coleta é importada.
+          </li>
+        }
+      </ul>
+      @if (pagina()!.totalItens > pagina()!.tamanho) {
+        <mat-paginator
+          [length]="pagina()!.totalItens"
+          [pageSize]="pagina()!.tamanho"
+          [pageIndex]="pagina()!.pagina"
+          [hidePageSize]="true"
+          (page)="mudarPagina($event)"
+        />
+      }
+    }
+  </section>
+
+  @if (selecionado(); as f) {
+    <aside class="painel detalhe" id="detalhe-fato" aria-labelledby="titulo-detalhe">
+      <div class="painel-titulo">
+        <h2 id="titulo-detalhe">{{ rotuloTipo[f.tipo] }}</h2>
+        <button mat-button type="button" (click)="fechar()">Fechar</button>
+      </div>
+      <div class="corpo">
+        <p class="descricao">{{ f.descricao }}</p>
+
+        <div class="nivel {{ grupoConfianca[f.confianca] }}">
+          <app-icone [nome]="f.confianca === 'OFICIAL' ? 'verificado' : 'fonte'" />
+          <div>
+            <strong>{{ rotuloConfianca[f.confianca] }}</strong>
+            <span>{{ explicacaoConfianca[f.confianca] }}</span>
+          </div>
+        </div>
+        @if (f.situacao !== 'VIGENTE') {
+          <div class="nivel {{ grupoSituacao[f.situacao] }}" role="status">
+            <app-icone nome="alerta" />
+            <div>
+              <strong>{{ rotuloSituacao[f.situacao] }}</strong>
+              <span>{{ explicacaoSituacao[f.situacao] }}</span>
+            </div>
+          </div>
+        }
+        @if (f.reavaliar) {
+          <p class="nota">A fonte deste fato foi desativada: ele não conta mais na verificação.</p>
+        }
+        <p class="nota">
+          {{
+            f.fontesIndependentes === 1
+              ? 'Sustentado por uma origem'
+              : 'Sustentado por ' + f.fontesIndependentes + ' origens independentes'
+          }}
+          · peso da fonte {{ f.pesoDaFonte.toLocaleString('pt-BR') }}
+        </p>
+
+        <h3>O que a fonte informou</h3>
+        <dl class="valor">
+          @for (c of camposDoValor(f.valor); track c.rotulo) {
+            <dt>{{ c.rotulo }}</dt>
+            <dd>{{ c.valor }}</dd>
+          }
+        </dl>
+
+        <h3>Origem</h3>
+        <dl class="valor">
+          <dt>Fonte</dt>
+          <dd>{{ f.fonte.nome }} ({{ rotuloFonte[f.fonte.tipo].toLowerCase() }})</dd>
+          <dt>Endereço</dt>
+          <dd class="url">{{ f.url ?? 'Não informado' }}</dd>
+          <dt>Código na fonte</dt>
+          <dd>{{ f.chaveExterna }}</dd>
+          <dt>Primeira vez</dt>
+          <dd>{{ momento(f.registradoEm) }}</dd>
+          @if (f.partidaId) {
+            <dt>Partida</dt>
+            <dd><a [routerLink]="['/calendario/partidas', f.partidaId]">Abrir a partida</a></dd>
+          }
+        </dl>
+
+        @if (detalhe(); as d) {
+          @if (d.relacionados.length > 0) {
+            <h3>Outras fontes sobre o mesmo assunto</h3>
+            <ul class="relacionados">
+              @for (r of d.relacionados; track r.id) {
+                <li>
+                  <span class="texto">
+                    <strong>{{ r.fonte.nome }}</strong>
+                    <small>{{ r.descricao }}</small>
+                  </span>
+                  <span class="confianca {{ grupoSituacao[r.situacao] }}">
+                    {{ rotuloSituacao[r.situacao] }}
+                  </span>
+                </li>
+              }
+            </ul>
+          }
+
+          <h3>Histórico</h3>
+          <ol class="coletas historico">
+            @for (h of d.historico; track $index; let ultimo = $last) {
+              <li [class.atual]="ultimo">
+                <span class="quando">{{ momento(h.ocorridoEm) }}</span>
+                <span class="evento">{{ rotuloEvento[h.evento] }}</span>
+                <span class="detalhe-historico"
+                  >{{ h.detalhe }} · {{ rotuloConfianca[h.confianca] }}</span
+                >
+              </li>
+            }
+          </ol>
+        }
+
+        <h3>Coletas que trouxeram este fato</h3>
+        @if (erroDetalhe()) {
+          <p class="nota" role="alert">Não foi possível carregar as coletas.</p>
+        } @else if (detalhe(); as d) {
+          <ol class="coletas">
+            @for (c of d.coletas; track c.id) {
+              <li [class.atual]="c.id === f.coletaId">
+                <span class="quando">{{ momento(c.concluidaEm ?? c.iniciadaEm) }}</span>
+                <span class="meta">
+                  <span>Coleta {{ curto(c.id) }}</span>
+                  <span title="SHA-256 do conteúdo original"
+                    >Conteúdo {{ curto(c.hashDoConteudo) }}</span
+                  >
+                </span>
+                @if (c.id === f.coletaId) {
+                  <span class="mais-recente">mais recente</span>
+                }
+              </li>
+            }
+          </ol>
+          <p class="nota">O conteúdo original de cada coleta fica guardado como chegou da fonte.</p>
+        } @else {
+          <p class="nota">Carregando…</p>
+        }
+      </div>
+    </aside>
+  }
+</div>

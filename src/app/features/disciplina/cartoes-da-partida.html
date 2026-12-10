@@ -1,0 +1,102 @@
+<section class="painel" aria-labelledby="titulo-cartoes">
+  <div class="painel-titulo">
+    <h2 id="titulo-cartoes">Cartões do clube</h2>
+    <span class="placar-cartoes" aria-label="Total de cartões na partida">
+      <span><app-cartao tipo="AMARELO" />{{ contagem().amarelos }}</span>
+      <span><app-cartao tipo="VERMELHO" />{{ contagem().vermelhos }}</span>
+    </span>
+  </div>
+
+  <div class="corpo" [class.com-form]="podeLancar()">
+    <div class="linha-do-tempo">
+      @if (cartoes(); as lista) {
+        <ol>
+          @for (c of lista; track c.id) {
+            <li>
+              <span class="minuto">{{ rotuloMinuto(c.minuto) || '–' }}</span>
+              <app-cartao [tipo]="c.tipo" tamanho="medio" />
+              <span class="camisa">{{ siglaPosicao(c.atleta.posicao) }}</span>
+              <a class="nome" [routerLink]="['/elenco', c.atleta.id]">{{ c.atleta.nome }}</a>
+              @if (origens().get(c.id); as o) {
+                <app-selo-origem [origem]="o" [compacto]="true" />
+              }
+              @if (podeEditar() && doClube()) {
+                <button
+                  mat-icon-button
+                  type="button"
+                  class="remover"
+                  [disabled]="salvando()"
+                  [attr.aria-label]="'Remover ' + rotuloCartao(c.tipo) + ' de ' + c.atleta.nome"
+                  (click)="remover(c)"
+                >
+                  <app-icone nome="lixeira" />
+                </button>
+              }
+            </li>
+          } @empty {
+            <li class="vazio">Nenhum cartão para atletas do clube nesta partida.</li>
+          }
+        </ol>
+      }
+      @if (!doClube()) {
+        <p class="nota">Cartões são lançados só nas partidas do clube.</p>
+      } @else if (!aceitaCartao()) {
+        <p class="nota">Os cartões entram quando a partida estiver em andamento ou encerrada.</p>
+      }
+    </div>
+
+    @if (podeLancar()) {
+      <form class="lancamento" [formGroup]="formulario" (ngSubmit)="lancar()" novalidate>
+        <h3>Lançar cartão</h3>
+        <mat-button-toggle-group
+          class="segmentado"
+          formControlName="tipo"
+          aria-label="Tipo de cartão"
+          hideSingleSelectionIndicator
+        >
+          @for (t of tipos; track t.valor) {
+            <mat-button-toggle [value]="t.valor">
+              <span class="opcao"><app-cartao [tipo]="t.valor" />{{ t.rotulo }}</span>
+            </mat-button-toggle>
+          }
+        </mat-button-toggle-group>
+        <div class="campos">
+          <mat-form-field>
+            <mat-label>Atleta</mat-label>
+            <mat-select formControlName="atletaId">
+              @for (a of atletas(); track a.id) {
+                <mat-option [value]="a.id">{{ siglaPosicao(a.posicao) }} · {{ a.nome }}</mat-option>
+              }
+            </mat-select>
+            @if (formulario.controls.atletaId.invalid) {
+              <mat-error>Escolha o atleta.</mat-error>
+            }
+          </mat-form-field>
+          <mat-form-field class="minuto-campo">
+            <mat-label>Minuto</mat-label>
+            <input
+              matInput
+              type="number"
+              min="0"
+              [max]="minutoMaximo"
+              formControlName="minuto"
+              placeholder="Opcional"
+            />
+            @if (formulario.controls.minuto.invalid) {
+              <mat-error>0 a {{ minutoMaximo }}.</mat-error>
+            }
+          </mat-form-field>
+        </div>
+        @if (erro(); as e) {
+          <p class="erro" role="alert">{{ e }}</p>
+        }
+        <p class="nota">Dois amarelos na mesma partida contam como expulsão.</p>
+        <div class="acoes">
+          <button mat-flat-button type="submit" [disabled]="salvando()">
+            <app-icone nome="mais" />Lançar
+          </button>
+        </div>
+      </form>
+    }
+  </div>
+</section>

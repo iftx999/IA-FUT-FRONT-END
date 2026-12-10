@@ -1,0 +1,188 @@
+<header class="pagina-topo">
+  <div>
+    <h1>Clube</h1>
+    <p class="subtitulo">Nome, série, cores e escudo que aparecem para toda a equipe.</p>
+  </div>
+  <a mat-stroked-button routerLink="/clube/fonte"><app-icone nome="fonte" />Montar pela fonte</a>
+</header>
+
+@if (erro()) {
+  <p class="painel painel-corpo" role="alert">
+    Não foi possível carregar o clube. Recarregue a página.
+  </p>
+}
+
+@if (clube(); as c) {
+  <div class="grade">
+    <section class="painel identidade" aria-label="Identidade do clube">
+      @if (escudoDaPrevia(); as url) {
+        <img class="escudo imagem" [src]="url" alt="Escudo do clube" />
+      } @else {
+        <span class="escudo">{{ c.time.sigla }}</span>
+      }
+      <strong>{{ c.nome }}</strong>
+      <span class="time">{{ c.time.nome }} · Série {{ c.serie }}</span>
+
+      @if (podeEditar()) {
+        <div class="escudo-acoes">
+          <input
+            #seletor
+            id="arquivo-escudo"
+            class="oculto"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            (change)="escolherEscudo($event)"
+          />
+          @if (escudoEscolhido(); as e) {
+            <span class="nome-arquivo">{{ e.arquivo.name }}</span>
+            <button
+              mat-flat-button
+              type="button"
+              [disabled]="enviandoEscudo()"
+              (click)="enviarEscudo()"
+            >
+              {{ enviandoEscudo() ? 'Enviando…' : 'Salvar escudo' }}
+            </button>
+            <button mat-button type="button" (click)="cancelarEscudo()">Cancelar</button>
+          } @else {
+            <button mat-stroked-button type="button" (click)="seletor.click()">
+              <app-icone nome="enviar" />
+              {{ c.escudoAtualizadoEm ? 'Trocar escudo' : 'Enviar escudo' }}
+            </button>
+            @if (c.escudoAtualizadoEm) {
+              <button
+                mat-button
+                type="button"
+                [disabled]="enviandoEscudo()"
+                (click)="removerEscudo()"
+              >
+                Remover
+              </button>
+            }
+          }
+          <p class="nota">PNG, JPEG ou WebP, até 512 KB. Fundo transparente fica melhor.</p>
+          @if (erroDoEscudo(); as msg) {
+            <p class="erro" role="alert">{{ msg }}</p>
+          }
+        </div>
+      }
+    </section>
+
+    <div class="coluna">
+      <section class="painel" aria-labelledby="titulo-dados">
+        <div class="painel-titulo"><h2 id="titulo-dados">Dados básicos</h2></div>
+        <form
+          class="painel-corpo formulario-grade"
+          [formGroup]="formulario"
+          (ngSubmit)="salvar()"
+          novalidate
+        >
+          <mat-form-field>
+            <mat-label>Nome do clube</mat-label>
+            <input matInput id="nome" formControlName="nome" maxlength="120" />
+            @if (formulario.controls.nome.invalid) {
+              <mat-error>Informe o nome (até 120 caracteres).</mat-error>
+            }
+          </mat-form-field>
+
+          <div class="serie">
+            <span id="rotulo-serie" class="rotulo">Série</span>
+            <mat-button-toggle-group formControlName="serie" aria-labelledby="rotulo-serie">
+              @for (serie of series; track serie) {
+                <mat-button-toggle [value]="serie">Série {{ serie }}</mat-button-toggle>
+              }
+            </mat-button-toggle-group>
+          </div>
+
+          <div class="acoes">
+            <button mat-flat-button type="submit" [disabled]="salvando() || formulario.pristine">
+              {{ salvando() ? 'Salvando…' : 'Salvar alterações' }}
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="painel" aria-labelledby="titulo-cores">
+        <div class="painel-titulo"><h2 id="titulo-cores">Cores do clube</h2></div>
+        <form class="painel-corpo cores" [formGroup]="cores" (ngSubmit)="salvarCores()" novalidate>
+          <div class="campos-de-cor">
+            @for (campo of camposDeCor; track campo) {
+              <div class="cor">
+                <input
+                  type="color"
+                  class="amostra-cor"
+                  [id]="'seletor-' + campo"
+                  [attr.aria-label]="
+                    campo === 'corPrimaria' ? 'Escolher cor primária' : 'Escolher cor secundária'
+                  "
+                  [value]="
+                    (campo === 'corPrimaria' ? primaria() : secundaria())?.toLowerCase() ??
+                    '#000000'
+                  "
+                  [disabled]="!podeEditar()"
+                  (input)="escolherCor(campo, $event)"
+                />
+                <mat-form-field>
+                  <mat-label>{{ campo === 'corPrimaria' ? 'Primária' : 'Secundária' }}</mat-label>
+                  <input
+                    matInput
+                    [id]="campo"
+                    [formControlName]="campo"
+                    placeholder="#1B5E20"
+                    maxlength="7"
+                    [readonly]="!podeEditar()"
+                  />
+                  @if (cores.controls[campo].invalid) {
+                    <mat-error>Use o formato #RRGGBB.</mat-error>
+                  } @else {
+                    <mat-hint>{{
+                      campo === 'corPrimaria' ? 'Menu, botões e links' : 'Destaques sobre o menu'
+                    }}</mat-hint>
+                  }
+                </mat-form-field>
+                @if (podeEditar() && cores.controls[campo].value) {
+                  <button mat-button type="button" class="limpar" (click)="limparCor(campo)">
+                    Limpar
+                  </button>
+                }
+              </div>
+            }
+          </div>
+
+          @for (aviso of avisosDeContraste(); track aviso.cor) {
+            <p class="aviso-contraste" role="status">
+              <app-icone nome="alerta" />
+              {{ aviso.mensagem }}
+            </p>
+          }
+          @if (!primaria()) {
+            <p class="nota">Sem cor primária, o app usa as cores padrão do sistema.</p>
+          }
+
+          <app-previa-do-tema
+            [primaria]="primaria()"
+            [secundaria]="secundaria()"
+            [nome]="c.nome"
+            [sigla]="c.time.sigla"
+            [escudo]="escudoDaPrevia()"
+          />
+          <p class="nota">
+            As cores de status (apto, pendurado, suspenso, cartões e fadiga) não mudam com o tema.
+          </p>
+
+          @if (podeEditar()) {
+            <div class="acoes">
+              <button mat-flat-button type="submit" [disabled]="salvandoCores() || cores.pristine">
+                {{ salvandoCores() ? 'Salvando…' : 'Salvar cores' }}
+              </button>
+            </div>
+          }
+        </form>
+      </section>
+
+      @if (podeEditar()) {
+        <app-acesso-ao-relatorio />
+      }
+    </div>
+  </div>
+}

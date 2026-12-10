@@ -1,0 +1,563 @@
+<header class="pagina-topo">
+  <div>
+    <h1>Escalação</h1>
+    @if (jogo(); as j) {
+      <p class="subtitulo">
+        {{ j.mandante.nome }} × {{ j.visitante.nome }} · {{ j.competicao.nome }} ·
+        {{ dataPorExtenso(j.dataHora) }}
+      </p>
+    } @else {
+      <p class="subtitulo">Formação, titulares e banco de cada jogo</p>
+    }
+  </div>
+  <div class="acoes-topo">
+    @if (opcoesDeJogo().length > 0) {
+      <mat-form-field class="seletor-jogo" subscriptSizing="dynamic">
+        <mat-label>Jogo</mat-label>
+        <mat-select [value]="jogo()?.id" (valueChange)="trocarJogo($event)">
+          @for (p of opcoesDeJogo(); track p.id) {
+            <mat-option [value]="p.id">
+              {{ p.mandante.sigla }} × {{ p.visitante.sigla }} · {{ dataPorExtenso(p.dataHora) }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+    @if (!verAdversario()) {
+      <button
+        mat-stroked-button
+        type="button"
+        [disabled]="!anterior() && !outraTemTime()"
+        [attr.aria-pressed]="comparando()"
+        (click)="alternarComparacao()"
+      >
+        <app-icone nome="comparar" />
+        {{ comparando() ? 'Fechar comparação' : 'Comparar' }}
+      </button>
+      @if (podeEditar && !simulando()) {
+        <button mat-stroked-button type="button" [disabled]="carregando()" (click)="simular()">
+          <app-icone nome="simular" />
+          E se…
+        </button>
+        <button mat-flat-button type="button" [disabled]="!podeSalvar()" (click)="salvar()">
+          <app-icone nome="salvar" />
+          Salvar
+        </button>
+      }
+    }
+  </div>
+</header>
+
+@if (jogo()) {
+  <div class="escolhas">
+    <mat-button-toggle-group
+      class="segmentado lado"
+      aria-label="Time no campo"
+      [value]="verAdversario()"
+      (change)="trocarLado($event.value)"
+    >
+      <mat-button-toggle [value]="false">Meu time</mat-button-toggle>
+      <mat-button-toggle [value]="true">Adversário</mat-button-toggle>
+    </mat-button-toggle-group>
+    @if (!verAdversario() && mostraVersoes() && !carregando()) {
+      <mat-button-toggle-group
+        class="segmentado versoes"
+        aria-label="Versão da escalação"
+        [value]="versao()"
+        [disabled]="simulando()"
+        (change)="trocarVersao($event.value)"
+      >
+        @for (v of ['A', 'B']; track v) {
+          <mat-button-toggle [value]="v"
+            >Versão {{ v }}
+            @if (versaoDoJogo() === v) {
+              <span class="do-jogo">do jogo</span>
+            }
+          </mat-button-toggle>
+        }
+      </mat-button-toggle-group>
+      @if (podeEditar && !simulando()) {
+        @if (salva() && !salva()!.principal && !alterada()) {
+          <button mat-button type="button" (click)="usarNoJogo()">
+            Usar a versão {{ versao() }} no jogo
+          </button>
+        }
+        @if (vazia() && outraTemTime()) {
+          <button mat-button type="button" (click)="copiarDaOutra()">
+            Copiar da versão {{ outraVersao() }}
+          </button>
+        }
+      }
+    }
+  </div>
+}
+
+@if (carregando()) {
+  <p class="subtitulo" role="status">Carregando a escalação…</p>
+} @else if (semJogo()) {
+  <section class="painel painel-corpo vazio-geral">
+    <h2>Nenhum jogo para escalar</h2>
+    <p class="subtitulo">
+      O clube não tem jogos agendados.
+      <a routerLink="/calendario">Ir para o calendário</a>
+    </p>
+  </section>
+} @else if (verAdversario() && jogo()) {
+  <app-escalacao-do-adversario [partidaId]="jogo()!.id" />
+} @else {
+  @if (!podeEditar) {
+    <p class="somente-leitura">
+      <app-icone nome="cadeado" />
+      Só a comissão técnica e o gestor alteram a escalação. Você está vendo a versão salva.
+    </p>
+  }
+
+  @if (efeito(); as ef) {
+    <section class="painel simulacao" aria-labelledby="titulo-simulacao">
+      <div class="painel-titulo">
+        <h2 id="titulo-simulacao">E se…</h2>
+        <div class="simulacao-acoes">
+          <button mat-stroked-button type="button" (click)="descartarSimulacao()">Descartar</button>
+          <button mat-flat-button type="button" [disabled]="!podeSalvar()" (click)="salvar()">
+            Confirmar e salvar
+          </button>
+        </div>
+      </div>
+      <div class="painel-corpo">
+        <p class="subtitulo">
+          Mude atletas, formação e posições à vontade: nada é gravado até você confirmar.
+        </p>
+        <dl class="contagens">
+          @for (c of ef.contagem; track c.rotulo) {
+            <div [class.piorou]="c.depois > c.antes" [class.melhorou]="c.depois < c.antes">
+              <dt>{{ c.rotulo }}</dt>
+              <dd>
+                {{ c.antes }}
+                @if (c.depois !== c.antes) {
+                  <span aria-hidden="true">→</span><span class="so-leitor">passa para</span>
+                  {{ c.depois }}
+                }
+              </dd>
+            </div>
+          }
+        </dl>
+        <div aria-live="polite">
+          @if (ef.novos.length > 0) {
+            <h3>Avisos que aparecem</h3>
+            <ul class="lista-atencao">
+              @for (a of ef.novos; track a.texto) {
+                <li [class]="a.gravidade"><app-icone nome="alerta" />{{ a.texto }}</li>
+              }
+            </ul>
+          }
+          @if (ef.resolvidos.length > 0) {
+            <h3>Deixam de ter aviso na escalação</h3>
+            @for (nome of ef.resolvidos; track $index) {
+              <span class="chip entrou">{{ nome }}</span>
+            }
+          }
+        </div>
+      </div>
+    </section>
+  }
+
+  @if (comparando() && outraTemTime() && anterior()) {
+    <mat-button-toggle-group
+      class="segmentado alvo-da-comparacao"
+      aria-label="Comparar com"
+      [value]="compararCom()"
+      (change)="compararCom.set($event.value)"
+    >
+      <mat-button-toggle value="versao">Versões A e B</mat-button-toggle>
+      <mat-button-toggle value="anterior">Jogo anterior</mat-button-toggle>
+    </mat-button-toggle-group>
+  }
+
+  @if (comparando() && compararCom() === 'versao' && outraTemTime()) {
+    <section class="painel comparacao" aria-labelledby="titulo-versoes">
+      <div class="painel-titulo"><h2 id="titulo-versoes">Versões A e B</h2></div>
+      <div class="painel-corpo comparacao-corpo duas">
+        @for (v of ['A', 'B']; track v) {
+          <figure>
+            <figcaption>
+              Versão {{ v }} ·
+              {{ v === versao() ? formacao()?.nome : outra().formacao }}
+            </figcaption>
+            <app-campo-tatico
+              class="mini"
+              [prefixo]="'versao-' + v"
+              [rotulo]="'Versão ' + v"
+              [vagas]="v === versao() ? vagas() : vagasDaOutra()"
+              [jogadores]="v === versao() ? titulares() : titularesDaOutra()"
+              [setas]="
+                v === versao() ? setasVisiveis() : mostrarSetas() ? outra().estado.setas : []
+              "
+              [compacto]="true"
+            />
+          </figure>
+        }
+        @if (diferencasDasVersoes(); as d) {
+          <div class="diferencas">
+            <div>
+              <h3>Só na A</h3>
+              @for (n of d.soNaA; track $index) {
+                <span class="chip saiu">{{ n }}</span>
+              } @empty {
+                <p class="vazio">Ninguém.</p>
+              }
+            </div>
+            <div>
+              <h3>Só na B</h3>
+              @for (n of d.soNaB; track $index) {
+                <span class="chip entrou">{{ n }}</span>
+              } @empty {
+                <p class="vazio">Ninguém.</p>
+              }
+            </div>
+            <div>
+              <h3>Mudam de lugar da A para a B</h3>
+              <ul class="mudancas">
+                @for (m of d.mudaram; track $index) {
+                  <li>
+                    <strong>{{ m.nome }}</strong> {{ m.descricao }}
+                  </li>
+                } @empty {
+                  <li class="vazio">Ninguém.</li>
+                }
+              </ul>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+  @if (comparando() && compararCom() === 'anterior' && anterior(); as ant) {
+    <section class="painel comparacao" aria-labelledby="titulo-anterior">
+      <div class="painel-titulo">
+        <h2 id="titulo-anterior">Escalação anterior</h2>
+        @if (jogoAnterior(); as ja) {
+          <span class="meta">
+            {{ ja.mandante.nome }} × {{ ja.visitante.nome }} · {{ dataPorExtenso(ja.dataHora) }} ·
+            {{ ant.formacao }}
+          </span>
+        }
+      </div>
+      <div class="painel-corpo comparacao-corpo">
+        @if (vagasAnteriores().length > 0) {
+          <app-campo-tatico
+            class="mini"
+            prefixo="anterior"
+            rotulo="Escalação anterior"
+            [vagas]="vagasAnteriores()"
+            [setas]="mostrarSetas() ? ant.setas : []"
+            [jogadores]="titularesAnteriores()"
+            [compacto]="true"
+          />
+        }
+        <div class="diferencas">
+          <div>
+            <h3>Entraram</h3>
+            @for (n of diferencas().entraram; track n) {
+              <span class="chip entrou">{{ n }}</span>
+            } @empty {
+              <p class="vazio">Ninguém novo entre os titulares.</p>
+            }
+          </div>
+          <div>
+            <h3>Saíram</h3>
+            @for (n of diferencas().sairam; track n) {
+              <span class="chip saiu">{{ n }}</span>
+            } @empty {
+              <p class="vazio">Nenhum titular saiu.</p>
+            }
+          </div>
+          @if (podeEditar) {
+            <button mat-stroked-button type="button" (click)="usarAnteriorComoBase()">
+              Usar como base
+            </button>
+          }
+        </div>
+      </div>
+    </section>
+  }
+
+  <div class="grade" cdkDropListGroup>
+    <section class="painel" aria-labelledby="titulo-campo">
+      <div class="painel-titulo">
+        <h2 id="titulo-campo">
+          Campo <span class="contagem">{{ quantosTitulares() }}/11</span>
+        </h2>
+        <mat-button-toggle-group
+          class="segmentado"
+          aria-label="Formação"
+          [value]="formacao()?.codigo"
+          [disabled]="!podeEditar"
+          (change)="trocarFormacao($event.value)"
+        >
+          @for (f of formacoes(); track f.codigo) {
+            <mat-button-toggle [value]="f.codigo">{{ f.nome }}</mat-button-toggle>
+          }
+        </mat-button-toggle-group>
+      </div>
+      <div class="painel-corpo campo-corpo">
+        <div class="ferramentas">
+          @if (podeEditar) {
+            <mat-button-toggle-group
+              class="segmentado"
+              aria-label="Ferramenta do campo"
+              [value]="ferramenta()"
+              (change)="trocarFerramenta($event.value)"
+            >
+              <mat-button-toggle value="escalar">Escalar</mat-button-toggle>
+              <mat-button-toggle value="mover">Posicionar</mat-button-toggle>
+              <mat-button-toggle value="setas">Setas</mat-button-toggle>
+            </mat-button-toggle-group>
+          }
+          <span class="ferramentas-fim">
+            @if (estado().setas.length > 0 && ferramenta() !== 'setas') {
+              <button
+                mat-button
+                type="button"
+                [attr.aria-pressed]="mostrarSetas()"
+                (click)="mostrarSetas.set(!mostrarSetas())"
+              >
+                <app-icone [nome]="mostrarSetas() ? 'olho' : 'olho-fechado'" />
+                {{ mostrarSetas() ? 'Esconder setas' : 'Mostrar setas' }}
+              </button>
+            }
+            <button
+              mat-button
+              type="button"
+              [disabled]="quantosTitulares() === 0 || exportando()"
+              (click)="exportar()"
+            >
+              <app-icone nome="baixar" />
+              Exportar imagem
+            </button>
+          </span>
+        </div>
+        @if (podeEditar && ferramenta() === 'mover') {
+          <div class="dica">
+            <span>Arraste o atleta para qualquer ponto do campo.</span>
+            @if (temPosicaoLivre()) {
+              <button mat-button type="button" (click)="voltarAFormacao()">
+                Voltar à formação
+              </button>
+            }
+          </div>
+        }
+        @if (podeEditar && ferramenta() === 'setas') {
+          <div class="dica">
+            <mat-button-toggle-group
+              class="segmentado"
+              aria-label="Tipo da próxima seta"
+              [value]="funcaoNova()"
+              (change)="funcaoNova.set($event.value)"
+            >
+              @for (f of funcoes; track f.valor) {
+                <mat-button-toggle [value]="f.valor">{{ f.rotulo }}</mat-button-toggle>
+              }
+            </mat-button-toggle-group>
+            <span
+              >Arraste a partir do atleta ou toque nele. Puxe a ponta da seta para ajustar.</span
+            >
+          </div>
+        }
+        @if (aviso(); as a) {
+          <div class="aviso" [class]="a.gravidade" role="alert">
+            <app-icone nome="alerta" />
+            <span>{{ a.texto }}</span>
+            <button
+              type="button"
+              class="fechar"
+              aria-label="Fechar aviso"
+              (click)="aviso.set(null)"
+            >
+              ×
+            </button>
+          </div>
+        }
+        @if (podeEditar && selecionado()) {
+          <div class="selecao" role="status">
+            <span
+              ><strong>{{ nomeSelecionado() }}</strong> selecionado. Toque numa vaga do campo.</span
+            >
+            <span class="selecao-acoes">
+              <button mat-button type="button" (click)="paraOBanco()">Para o banco</button>
+              @if (selecionadoEscalado()) {
+                <button mat-button type="button" (click)="tirar()">Tirar da escalação</button>
+              }
+              <button mat-button type="button" (click)="selecionado.set(null)">Cancelar</button>
+            </span>
+          </div>
+        }
+        @if (formacao()) {
+          <app-campo-tatico
+            [vagas]="vagas()"
+            [jogadores]="titulares()"
+            [setas]="setasVisiveis()"
+            [editavel]="podeEditar"
+            [ferramenta]="ferramenta()"
+            [selecionado]="selecionado()"
+            (soltar)="soltarNaVaga($event)"
+            (tocar)="tocarVaga($event)"
+            (posicionar)="posicionar($event)"
+            (desenhar)="desenhar($event)"
+            (ajustarSeta)="ajustarSeta($event)"
+            (removerSeta)="removerSeta($event)"
+          />
+        }
+        @if (podeEditar && ferramenta() === 'setas' && listaDeSetas().length > 0) {
+          <ul class="lista-de-setas" aria-label="Setas desenhadas">
+            @for (s of listaDeSetas(); track s.indice) {
+              <li>
+                <ng-container *ngTemplateOutlet="amostra; context: { $implicit: s.funcao }" />
+                <span class="quem">{{ s.nome }}</span>
+                <span class="meta">{{ s.funcao.rotulo }}</span>
+                <button
+                  type="button"
+                  class="fechar"
+                  [attr.aria-label]="'Remover seta de ' + s.nome + ' (' + s.funcao.rotulo + ')'"
+                  (click)="removerSeta(s.indice)"
+                >
+                  ×
+                </button>
+              </li>
+            }
+          </ul>
+        }
+        <ul class="legenda" aria-label="Legenda">
+          <li class="fadiga">
+            Fadiga:
+            <span class="anel nivel-baixa"></span>baixa <span class="anel nivel-media"></span>média
+            <span class="anel nivel-alta"></span>alta
+            <span class="anel nivel-nao-calculado"></span>não calculada
+          </li>
+          <li><span class="mini-cartao"></span>Amarelos acumulados</li>
+          <li><span class="ponto critico"></span>Lesionado ou suspenso</li>
+          <li><span class="ponto atencao"></span>Pendurado ou em retorno</li>
+          @for (f of funcoesUsadas(); track f.valor) {
+            <li>
+              <ng-container *ngTemplateOutlet="amostra; context: { $implicit: f }" />{{ f.rotulo }}
+            </li>
+          }
+        </ul>
+        @if (regrasDeFadigaSugeridas()) {
+          <p class="nota-fadiga">
+            Fadiga pelas regras sugeridas, ainda não revisadas pela preparação física.
+          </p>
+        }
+      </div>
+    </section>
+
+    <div class="lateral">
+      @if (atencao().length > 0) {
+        <section class="painel" aria-labelledby="titulo-atencao">
+          <div class="painel-titulo"><h2 id="titulo-atencao">Atenção</h2></div>
+          <ul class="lista-atencao">
+            @for (x of atencao(); track x.jogador.id) {
+              <li [class]="x.aviso.gravidade">
+                <app-icone nome="alerta" />
+                {{ x.aviso.texto }}
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      <section class="painel" aria-labelledby="titulo-banco">
+        <div class="painel-titulo">
+          <h2 id="titulo-banco">Banco</h2>
+          <span class="meta">{{ reservas().length }}/{{ maximoReservas() }} reservas</span>
+        </div>
+        <div
+          class="lista"
+          id="reservas"
+          cdkDropList
+          [cdkDropListDisabled]="!podeEditar"
+          (cdkDropListDropped)="soltarNoBanco($event)"
+        >
+          @for (r of reservas(); track r.id) {
+            <button
+              type="button"
+              class="linha"
+              cdkDrag
+              [cdkDragData]="r.id"
+              [cdkDragDisabled]="!podeEditar"
+              [class.selecionada]="selecionado() === r.id"
+              [attr.aria-pressed]="podeEditar ? selecionado() === r.id : null"
+              (click)="selecionar(r.id)"
+            >
+              <ng-container *ngTemplateOutlet="linha; context: { $implicit: r }" />
+            </button>
+          } @empty {
+            <p class="vazio">
+              {{ podeEditar ? 'Arraste para cá ou use "Para o banco".' : 'Sem reservas.' }}
+            </p>
+          }
+        </div>
+      </section>
+
+      <section class="painel" aria-labelledby="titulo-elenco">
+        <div class="painel-titulo">
+          <h2 id="titulo-elenco">Elenco</h2>
+          <span class="meta">fora da escalação</span>
+        </div>
+        <div
+          class="lista rolavel"
+          id="elenco"
+          cdkDropList
+          cdkDropListSortingDisabled
+          [cdkDropListDisabled]="!podeEditar"
+          (cdkDropListDropped)="soltarNoElenco($event)"
+        >
+          @for (a of foraDaEscalacao(); track a.id) {
+            <button
+              type="button"
+              class="linha"
+              cdkDrag
+              [cdkDragData]="a.id"
+              [cdkDragDisabled]="!podeEditar"
+              [class.selecionada]="selecionado() === a.id"
+              [attr.aria-pressed]="podeEditar ? selecionado() === a.id : null"
+              (click)="selecionar(a.id)"
+            >
+              <ng-container *ngTemplateOutlet="linha; context: { $implicit: a }" />
+            </button>
+          } @empty {
+            <p class="vazio">Todo o elenco ativo está escalado.</p>
+          }
+        </div>
+      </section>
+    </div>
+  </div>
+}
+
+<ng-template #amostra let-f>
+  <svg class="amostra" viewBox="0 0 16 6" aria-hidden="true">
+    <path
+      [attr.d]="f.valor === 'MARCACAO' ? 'M2 3H13' : 'M2 3H11'"
+      [attr.stroke]="f.cor"
+      [attr.stroke-dasharray]="f.tracejado || null"
+    />
+    <path
+      [attr.d]="f.valor === 'MARCACAO' ? 'M13 1V5' : 'M14 3L11 4.5V1.5Z'"
+      [attr.stroke]="f.cor"
+      [attr.fill]="f.cor"
+    />
+  </svg>
+</ng-template>
+
+<ng-template #linha let-j>
+  <span class="camisa">{{ sigla(j.posicao) }}</span>
+  <span class="quem">{{ j.nome }}</span>
+  @if (j.amarelos > 0) {
+    <span class="mini-cartao" [attr.aria-label]="j.amarelos + ' amarelo(s)'">{{ j.amarelos }}</span>
+  }
+  @if (j.status && j.status !== 'APTO') {
+    <span class="status" [class]="rotuloStatus(j.status).grupo">{{
+      rotuloStatus(j.status).rotulo
+    }}</span>
+  }
+</ng-template>

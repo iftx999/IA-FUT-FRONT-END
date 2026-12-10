@@ -1,0 +1,168 @@
+<a class="voltar" routerLink="/carga"><app-icone nome="voltar" />Carga e minutos</a>
+
+@if (erro(); as e) {
+  <p class="painel painel-corpo" role="alert">{{ e }}</p>
+}
+
+@if (detalhe(); as d) {
+  <header class="pagina-topo">
+    <div class="titulo">
+      <span class="camisa grande" [attr.title]="rotuloPosicao(d.resumo.posicao)">{{
+        siglaPosicao(d.resumo.posicao)
+      }}</span>
+      <div>
+        <h1>{{ d.resumo.nome }}</h1>
+        <p class="subtitulo">
+          {{ rotuloPosicao(d.resumo.posicao) }} · {{ dataBr(d.de) }} a {{ dataBr(d.ate) }}
+        </p>
+      </div>
+    </div>
+    <mat-button-toggle-group
+      class="segmentado"
+      [value]="dias()"
+      (change)="mudarPeriodo($event.value)"
+      aria-label="Período"
+      hideSingleSelectionIndicator
+    >
+      @for (p of periodos; track p) {
+        <mat-button-toggle [value]="p">{{ p }} dias</mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+  </header>
+
+  <section class="resumo" aria-label="Resumo do atleta no período">
+    <div class="painel kpi">
+      <span>Carga</span>
+      <strong>{{ numero(d.resumo.cargaTotal) }}</strong>
+      <small>{{ d.resumo.sessoes }} sessões · {{ d.resumo.minutosDeTreino }} min</small>
+    </div>
+    <div class="painel kpi">
+      <span>Minutos jogados</span>
+      <strong>{{ d.resumo.minutosJogados }}</strong>
+      <small>{{ d.resumo.jogos }} {{ d.resumo.jogos === 1 ? 'jogo' : 'jogos' }}</small>
+    </div>
+    <div class="painel kpi">
+      <span>Jogos em sequência</span>
+      <strong>{{ d.resumo.jogosEmSequencia }}</strong>
+      <small>
+        menor intervalo:
+        {{ d.resumo.menorIntervaloDias === null ? '–' : d.resumo.menorIntervaloDias + ' dias' }}
+      </small>
+    </div>
+    <div class="painel kpi">
+      <span>Último jogo</span>
+      <strong>{{ haQuantosDias(d.resumo.diasDesdeUltimoJogo) }}</strong>
+      <small>{{ d.resumo.ultimoJogo ? dataBr(d.resumo.ultimoJogo) : 'sem jogo no período' }}</small>
+    </div>
+  </section>
+
+  @if (fadiga(); as f) {
+    <section class="painel fadiga" [class]="classeDoNivel(f.nivel)" aria-label="Fadiga hoje">
+      <span class="amostra" aria-hidden="true"></span>
+      <div>
+        <h2>Fadiga hoje: {{ rotuloDoNivel[f.nivel] }}</h2>
+        <ul>
+          @for (m of f.motivos; track m) {
+            <li>{{ m }}</li>
+          }
+        </ul>
+        @if (f.pendencias.length > 0 && f.nivel !== 'NAO_CALCULADO') {
+          <p class="pendencia">Pode estar subestimada: {{ f.pendencias.join('; ') }}.</p>
+        }
+      </div>
+      <a mat-button routerLink="/carga/fadiga">Regras</a>
+    </section>
+  }
+
+  <section class="painel" aria-labelledby="titulo-grafico">
+    <div class="painel-titulo">
+      <h2 id="titulo-grafico">Carga por dia</h2>
+      <span class="nota">Soma das sessões do dia</span>
+    </div>
+    <div class="painel-corpo">
+      <app-grafico-de-carga [de]="d.de" [ate]="d.ate" [sessoes]="d.sessoes" [jogos]="d.jogos" />
+    </div>
+  </section>
+
+  <div class="grade">
+    <section class="painel" aria-labelledby="titulo-sessoes">
+      <div class="painel-titulo">
+        <h2 id="titulo-sessoes">Sessões de treino</h2>
+        <span class="nota">{{ d.sessoes.length }}</span>
+      </div>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th scope="col">Data</th>
+            <th scope="col" class="num">Min.</th>
+            <th scope="col" class="num">Carga</th>
+            <th scope="col" class="num">PSE</th>
+            <th scope="col">Origem</th>
+            <th scope="col"><span class="visualmente-oculto">Ações</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (s of d.sessoes; track s.id) {
+            <tr>
+              <td>
+                {{ dataBr(s.data) }}
+                @if (s.sessao > 1) {
+                  <small>{{ s.sessao }}ª sessão</small>
+                }
+              </td>
+              <td class="num">{{ s.minutos }}</td>
+              <td class="num">
+                <strong>{{ numero(s.carga) }}</strong>
+              </td>
+              <td class="num">{{ s.pse ?? '–' }}</td>
+              <td>
+                <span class="origem">{{ s.origem === 'CSV' ? 'Planilha' : 'Manual' }}</span>
+              </td>
+              <td class="acao">
+                <button
+                  mat-icon-button
+                  type="button"
+                  [disabled]="removendo()"
+                  [attr.aria-label]="'Apagar sessão de ' + dataBr(s.data)"
+                  (click)="remover(s)"
+                >
+                  <app-icone nome="lixeira" />
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="vazio">Nenhum treino lançado no período.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+
+    <section class="painel" aria-labelledby="titulo-jogos">
+      <div class="painel-titulo">
+        <h2 id="titulo-jogos">Jogos</h2>
+        <span class="nota">{{ d.jogos.length }}</span>
+      </div>
+      <ul class="jogos">
+        @for (j of d.jogos; track j.partidaId) {
+          <li>
+            <span class="data">{{ diaEMes(j.data) }}</span>
+            <a [routerLink]="['/calendario/partidas', j.partidaId]">{{ j.adversario }}</a>
+            <span class="papel">
+              {{ j.titular ? 'Titular' : 'Entrou' }}
+              @if (j.expulso) {
+                · expulso
+              }
+            </span>
+            <strong>{{ j.minutos }}'</strong>
+          </li>
+        } @empty {
+          <li class="vazio">Nenhum jogo no período.</li>
+        }
+      </ul>
+    </section>
+  </div>
+} @else if (!erro()) {
+  <p class="carregando">Carregando…</p>
+}

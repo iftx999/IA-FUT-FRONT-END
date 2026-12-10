@@ -1,0 +1,130 @@
+<a class="voltar" routerLink="/notificacoes"><app-icone nome="voltar" />Notificações</a>
+<header class="pagina-topo">
+  <div>
+    <h1>Preferências de notificação</h1>
+    <p class="subtitulo">Escolha onde receber cada alerta e quando não ser incomodado</p>
+  </div>
+</header>
+
+@if (erro(); as mensagem) {
+  <p class="erro" role="alert"><app-icone nome="alerta" />{{ mensagem }}</p>
+}
+
+<app-whatsapp (ligado)="whatsappLigado.set($event)" />
+
+<section class="painel" aria-labelledby="titulo-canais">
+  <div class="painel-titulo"><h2 id="titulo-canais">Alertas que chegam ao seu perfil</h2></div>
+  @if (tipos(); as lista) {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Alerta</th>
+          <th scope="col">Prioridade</th>
+          <th scope="col">Painel</th>
+          <th scope="col">E-mail</th>
+          @if (whatsappLigado()) {
+            <th scope="col">WhatsApp</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (t of lista; track t.tipo) {
+          <tr>
+            <th scope="row">{{ t.rotulo }}</th>
+            <td>
+              <span class="selo" [class]="t.prioridade">{{ rotuloPrioridade[t.prioridade] }}</span>
+            </td>
+            <td>
+              <mat-checkbox
+                [checked]="t.painel"
+                (change)="mudar(t, 'painel', $event.checked)"
+                [aria-label]="t.rotulo + ' no painel'"
+              />
+            </td>
+            <td>
+              <mat-checkbox
+                [checked]="t.email"
+                [disabled]="!emailDisponivel()"
+                (change)="mudar(t, 'email', $event.checked)"
+                [aria-label]="t.rotulo + ' por e-mail'"
+              />
+            </td>
+            @if (whatsappLigado()) {
+              <td>
+                @if (t.temWhatsapp) {
+                  <mat-checkbox
+                    [checked]="t.whatsapp"
+                    (change)="mudar(t, 'whatsapp', $event.checked)"
+                    [aria-label]="t.rotulo + ' por WhatsApp'"
+                  />
+                } @else {
+                  <span aria-label="Não sai por WhatsApp">–</span>
+                }
+              </td>
+            }
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="vazio">Nenhum alerta é enviado ao seu perfil.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (!emailDisponivel()) {
+      <p class="nota">
+        O envio de e-mail não está configurado neste ambiente: os alertas aparecem só no painel.
+      </p>
+    }
+  } @else if (!erro()) {
+    <p class="vazio">Carregando…</p>
+  }
+</section>
+
+<section class="painel" aria-labelledby="titulo-silencio">
+  <div class="painel-titulo"><h2 id="titulo-silencio">Horário silencioso</h2></div>
+  <div class="painel-corpo silencio">
+    <mat-slide-toggle [checked]="silencio()" (change)="silencio.set($event.checked)">
+      Não mandar e-mail nem WhatsApp neste horário
+    </mat-slide-toggle>
+    @if (silencio()) {
+      <div class="horas">
+        <mat-form-field>
+          <mat-label>Das</mat-label>
+          <input
+            matInput
+            type="time"
+            [ngModel]="inicio()"
+            (ngModelChange)="inicio.set($event)"
+            required
+          />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Até</mat-label>
+          <input
+            matInput
+            type="time"
+            [ngModel]="fim()"
+            (ngModelChange)="fim.set($event)"
+            required
+          />
+        </mat-form-field>
+      </div>
+    }
+    <p class="nota">
+      As mensagens desse período saem quando ele terminar. Alertas críticos (suspensão e lesão)
+      chegam sempre na hora. O painel mostra tudo na hora.
+    </p>
+  </div>
+</section>
+
+<div class="rodape">
+  <button
+    mat-flat-button
+    color="primary"
+    type="button"
+    [disabled]="!tipos() || salvando()"
+    (click)="salvar()"
+  >
+    <app-icone nome="salvar" />Salvar preferências
+  </button>
+</div>

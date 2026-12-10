@@ -1,0 +1,371 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  align-items: center;
+  padding: 1rem 1.25rem;
+}
+
+.campos {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+
+  mat-form-field {
+    flex: 1 1 10rem;
+    max-width: 16rem;
+  }
+}
+
+.limpar {
+  color: var(--gf-tinta-suave);
+}
+
+.area {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.area.com-detalhe {
+  grid-template-columns: minmax(0, 1.4fr) minmax(22rem, 1fr);
+}
+
+.contador {
+  min-width: 1.75rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  text-align: center;
+  font-weight: 600;
+  color: var(--gf-tinta-suave);
+  background: var(--gf-trilho);
+}
+
+.fatos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fatos > li + li {
+  border-top: 1px solid var(--gf-borda);
+}
+
+.fato {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.9rem;
+  align-items: center;
+  width: 100%;
+  padding: 0.8rem 1.25rem;
+  border: 0;
+  font: inherit;
+  color: var(--gf-tinta);
+  text-align: left;
+  background: transparent;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: color-mix(in srgb, var(--gf-destaque) 6%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--gf-destaque);
+    outline-offset: -2px;
+  }
+}
+
+.ativo .fato {
+  background: color-mix(in srgb, var(--gf-destaque) 10%, transparent);
+  box-shadow: inset 3px 0 0 var(--gf-destaque);
+}
+
+.marca {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.6rem;
+  color: var(--gf-destaque);
+  background: color-mix(in srgb, var(--gf-destaque) 12%, transparent);
+
+  app-icone {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+}
+
+.texto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+
+  strong {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  small {
+    color: var(--gf-tinta-suave);
+  }
+}
+
+.tipo {
+  font: 600 0.68rem/1.2 var(--gf-fonte-texto);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gf-tinta-suave);
+}
+
+.confianca {
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.bom {
+  color: var(--status-bom);
+  background: var(--status-bom-fundo);
+}
+
+.neutro {
+  color: var(--status-neutro);
+  background: var(--status-neutro-fundo);
+}
+
+.atencao {
+  color: var(--status-atencao);
+  background: var(--status-atencao-fundo);
+}
+
+.critico {
+  color: var(--status-critico);
+  background: var(--status-critico-fundo);
+}
+
+.selos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  justify-content: flex-end;
+}
+
+.relacionados {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--gf-borda);
+    border-radius: 0.6rem;
+  }
+
+  small {
+    color: var(--gf-tinta-suave);
+  }
+}
+
+.evento {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.detalhe-historico {
+  flex-basis: 100%;
+  font-size: 0.8rem;
+  color: var(--gf-tinta-suave);
+}
+
+.vazio {
+  padding: 1.25rem;
+  color: var(--gf-tinta-suave);
+}
+
+.detalhe {
+  position: sticky;
+  top: 1rem;
+}
+
+.corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0 1.25rem 1.25rem;
+
+  h3 {
+    margin: 0.75rem 0 0;
+    font: 600 0.72rem/1.2 var(--gf-fonte-texto);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--gf-tinta-suave);
+  }
+}
+
+.descricao {
+  margin: 0;
+  font-family: var(--gf-fonte-titulo);
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.nivel {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.6rem;
+
+  app-icone {
+    flex: none;
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  span {
+    font-size: 0.85rem;
+    opacity: 0.9;
+  }
+}
+
+.valor {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.35rem 1rem;
+  margin: 0;
+  font-size: 0.9rem;
+
+  dt {
+    color: var(--gf-tinta-suave);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  a {
+    color: var(--gf-destaque);
+  }
+}
+
+.url {
+  font-family: ui-monospace, monospace;
+  font-size: 0.8rem;
+}
+
+.coletas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-left: 2px solid var(--gf-borda);
+
+  li {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    align-items: baseline;
+    padding: 0.4rem 0 0.4rem 1rem;
+  }
+
+  li::before {
+    content: '';
+    position: absolute;
+    top: 0.85rem;
+    left: -0.4rem;
+    width: 0.6rem;
+    height: 0.6rem;
+    border: 2px solid var(--gf-superficie);
+    border-radius: 50%;
+    background: var(--gf-borda);
+  }
+
+  li.atual::before {
+    background: var(--gf-destaque);
+  }
+}
+
+.quando {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.meta {
+  display: flex;
+  gap: 0.75rem;
+  font-family: ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: var(--gf-tinta-suave);
+}
+
+.mais-recente {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--gf-destaque);
+}
+
+.nota {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--gf-tinta-suave);
+}
+
+@media (max-width: 1100px) {
+  .area.com-detalhe {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .detalhe {
+    position: static;
+    order: -1;
+  }
+}
+
+@media (max-width: 720px) {
+  .fato {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .fato .selos {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+
+  .texto strong {
+    white-space: normal;
+  }
+
+  .campos mat-form-field {
+    max-width: none;
+  }
+}

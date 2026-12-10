@@ -1,0 +1,100 @@
+<div class="estrutura" [class.menu-aberto]="menuAberto()">
+  <aside class="lateral" id="menu-lateral" aria-label="Menu">
+    <app-desenho-campo class="campo-fundo" />
+
+    <a routerLink="/inicio" class="clube" (click)="fecharMenu()">
+      @if (tema.escudo(); as url) {
+        <img class="escudo" [src]="url" alt="" />
+      } @else {
+        <span class="escudo">{{ clube()?.time?.sigla ?? '···' }}</span>
+      }
+      <span class="clube-texto">
+        <strong>{{ clube()?.nome ?? 'Carregando…' }}</strong>
+        @if (clube(); as c) {
+          <span>Série {{ c.serie }}</span>
+        }
+      </span>
+    </a>
+
+    <nav aria-label="Principal">
+      @for (item of menu(); track item.rota) {
+        <a
+          [routerLink]="item.rota"
+          routerLinkActive="ativo"
+          [routerLinkActiveOptions]="{ exact: item.exato ?? false }"
+          ariaCurrentWhenActive="page"
+          (click)="fecharMenu()"
+        >
+          <app-icone [nome]="item.icone" />
+          <span class="rotulo">{{ item.rotulo }}</span>
+        </a>
+      }
+    </nav>
+
+    @if (sessao.usuario(); as u) {
+      <div class="usuario">
+        <span class="avatar">{{ iniciais(u.nome) }}</span>
+        <span class="usuario-texto">
+          <strong>{{ u.nome }}</strong>
+          <span>{{ rotuloPerfil[u.perfil] }}</span>
+        </span>
+        <div class="acoes-usuario">
+          <app-sino tom="escuro" />
+          <button
+            mat-icon-button
+            type="button"
+            class="modo"
+            [attr.aria-label]="'Aparência: ' + rotuloModo[modo.modo()] + '. Trocar'"
+            [matTooltip]="'Aparência: ' + rotuloModo[modo.modo()]"
+            (click)="modo.alternar()"
+          >
+            <app-icone [nome]="iconeModo()" />
+          </button>
+          <button
+            mat-icon-button
+            type="button"
+            class="sair"
+            aria-label="Sair"
+            matTooltip="Sair"
+            (click)="sair()"
+          >
+            <app-icone nome="sair" />
+          </button>
+        </div>
+      </div>
+    }
+  </aside>
+
+  <button
+    type="button"
+    class="cortina"
+    tabindex="-1"
+    aria-label="Fechar menu"
+    (click)="fecharMenu()"
+  ></button>
+
+  <div class="principal">
+    <header class="barra-celular">
+      <button
+        mat-icon-button
+        type="button"
+        aria-label="Abrir menu"
+        aria-controls="menu-lateral"
+        [attr.aria-expanded]="menuAberto()"
+        (click)="alternarMenu()"
+      >
+        <app-icone nome="menu" />
+      </button>
+      @if (tema.escudo(); as url) {
+        <img class="escudo pequeno" [src]="url" alt="" />
+      } @else {
+        <span class="escudo pequeno">{{ clube()?.time?.sigla ?? '···' }}</span>
+      }
+      <strong>{{ clube()?.nome }}</strong>
+      <app-sino class="sino-celular" tom="claro" />
+    </header>
+    <main class="conteudo">
+      <ng-content />
+    </main>
+  </div>
+</div>

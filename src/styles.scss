@@ -1,0 +1,441 @@
+@use '@angular/material' as mat;
+@use 'theme-colors' as cores;
+
+html {
+  color-scheme: light;
+  @include mat.theme(
+    (
+      color: (
+        primary: cores.$primary-palette,
+        tertiary: cores.$tertiary-palette,
+        // Cores com light-dark(): o modo escuro só troca o color-scheme da raiz.
+        theme-type: color-scheme,
+      ),
+      typography: (
+        plain-family: var(--gf-fonte-texto),
+        brand-family: var(--gf-fonte-titulo),
+      ),
+      density: 0,
+    )
+  );
+  @include mat.form-field-overrides(
+    (
+      outlined-container-shape: 12px,
+      outlined-outline-color: light-dark(#c9d4cd, #3d4d46),
+    )
+  );
+  @include mat.button-overrides(
+    (
+      filled-container-shape: 12px,
+      filled-container-height: 44px,
+      outlined-container-shape: 12px,
+      outlined-container-height: 44px,
+      text-container-shape: 12px,
+      filled-label-text-size: 0.9375rem,
+      filled-label-text-weight: 600,
+      outlined-label-text-size: 0.9375rem,
+      outlined-label-text-weight: 600,
+    )
+  );
+  @include mat.button-toggle-overrides(
+    (
+      shape: 12px,
+      height: 44px,
+    )
+  );
+  @include mat.select-overrides(
+    (
+      panel-background-color: var(--gf-superficie),
+    )
+  );
+}
+
+/*
+ * Identidade visual: "gramado à noite".
+ * Menu escuro cor de gramado, fundo claro levemente esverdeado (cal da linha do campo),
+ * Barlow Condensed para títulos e números (placar, numeração de camisa), Barlow no texto.
+ * A cor de destaque vem do tema do Material (--mat-sys-primary), que o tema do clube (T004) troca.
+ */
+:root {
+  --gf-gramado: #0b2a22;
+  --gf-gramado-claro: #143d31;
+  --gf-linha-campo: rgb(255 255 255 / 9%);
+  --gf-fundo: #f1f4f1;
+  --gf-superficie: #ffffff;
+  --gf-tinta: #10201b;
+  --gf-tinta-suave: #5a6b64;
+  --gf-borda: #dde5df;
+  --gf-raio: 0.875rem;
+  --gf-sombra: 0 1px 2px rgb(16 32 27 / 6%), 0 4px 16px rgb(16 32 27 / 5%);
+  --gf-fonte-titulo: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --gf-fonte-texto: 'Barlow', system-ui, sans-serif;
+  --gf-destaque: var(--mat-sys-primary);
+  --gf-destaque-claro: #7bd8b1;
+  --gf-texto-sobre-acento: var(--gf-gramado);
+  /* Fundos e linhas secundárias das listas (zebra, trilhos, divisórias internas). */
+  --gf-superficie-suave: #f6faf7;
+  --gf-trilho: #e9f0ec;
+  --gf-borda-suave: #edf1ee;
+  --gf-tinta-fraca: #9aaba3;
+}
+
+/*
+ * Modo escuro: troca só as cores base. As cores de status continuam as mesmas (chips claros com
+ * texto escuro), e o tema do clube adapta o destaque com light-dark().
+ */
+/* Bloco forçado no modo claro (pré-visualização dentro do app em modo escuro). */
+.tema-claro {
+  color-scheme: light;
+  --gf-fundo: #f1f4f1;
+  --gf-superficie: #ffffff;
+  --gf-superficie-suave: #f6faf7;
+  --gf-tinta: #10201b;
+  --gf-tinta-suave: #5a6b64;
+  --gf-tinta-fraca: #9aaba3;
+  --gf-borda: #dde5df;
+  --gf-borda-suave: #edf1ee;
+  --gf-trilho: #e9f0ec;
+}
+
+html.tema-escuro,
+.tema-escuro {
+  color-scheme: dark;
+  --gf-fundo: #0f1714;
+  --gf-superficie: #17211d;
+  --gf-superficie-suave: #1c2823;
+  --gf-tinta: #e3ebe6;
+  --gf-tinta-suave: #a3b3ab;
+  --gf-tinta-fraca: #6f8078;
+  --gf-borda: #2b3933;
+  --gf-borda-suave: #24312b;
+  --gf-trilho: #26332d;
+  --gf-sombra: 0 1px 2px rgb(0 0 0 / 30%), 0 4px 16px rgb(0 0 0 / 25%);
+}
+
+/*
+ * Cores de status: fixas, nunca sobrescritas pelo tema do clube (T004).
+ * Texto escuro sobre fundo claro, contraste AA.
+ */
+:root {
+  --status-bom: #1b6e3a;
+  --status-bom-fundo: #e3f4e8;
+  --status-atencao: #7a4d00;
+  --status-atencao-fundo: #fff1cc;
+  --status-critico: #a3141a;
+  --status-critico-fundo: #fde4e4;
+  --status-neutro: #45474d;
+  --status-neutro-fundo: #eceef1;
+  /* Anel de fadiga sobre o gramado (escuro nos dois modos). Alta é tracejada, média mais grossa. */
+  --fadiga-baixa: #6fdc9b;
+  --fadiga-media: #ffc23d;
+  --fadiga-alta: #ff6b6b;
+  --fadiga-nao-calculada: rgb(255 255 255 / 35%);
+  /* Cor do próprio cartão (amarelo e vermelho), também fixa. */
+  --cartao-amarelo: #f5c518;
+  --cartao-vermelho: #d62828;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--gf-fundo);
+  color: var(--gf-tinta);
+  font-family: var(--gf-fonte-texto);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--gf-fonte-titulo);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.005em;
+}
+
+h1 {
+  font-size: 2.25rem;
+}
+
+h2 {
+  font-size: 1.375rem;
+}
+
+a {
+  color: var(--gf-destaque);
+}
+
+/* Componentes globais reaproveitados pelas telas. */
+.pagina-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.pagina-topo .subtitulo {
+  margin: 0.25rem 0 0;
+  color: var(--gf-tinta-suave);
+}
+
+.painel {
+  background: var(--gf-superficie);
+  border: 1px solid var(--gf-borda);
+  border-radius: var(--gf-raio);
+  box-shadow: var(--gf-sombra);
+}
+
+.painel-corpo {
+  padding: 1.25rem 1.5rem;
+}
+
+.painel-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--gf-borda);
+}
+
+.voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-bottom: 1rem;
+  color: var(--gf-tinta-suave);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.voltar:hover {
+  color: var(--gf-tinta);
+}
+
+/* Formulários: campos em coluna, largura total. */
+.formulario-grade {
+  display: grid;
+  gap: 1.125rem;
+}
+
+.formulario-grade mat-form-field {
+  width: 100%;
+}
+
+/* Avatar de iniciais. */
+.avatar {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.375rem;
+  height: 2.375rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--gf-gramado);
+  background: #a7f3d0;
+  border-radius: 50%;
+}
+
+/* Botão principal com leve brilho, como na prévia. */
+.mat-mdc-unelevated-button.mat-primary:not(:disabled) {
+  box-shadow: 0 2px 8px rgb(0 108 78 / 30%);
+}
+
+.mdc-button .icone {
+  margin-right: 0.375rem;
+}
+
+/* Abas segmentadas (Próximos/Resultados, situação da partida): trilho cinza, opção ativa em branco. */
+.segmentado.mat-button-toggle-group {
+  @include mat.button-toggle-overrides(
+    (
+      height: 38px,
+      shape: 10px,
+      background-color: transparent,
+      text-color: var(--gf-tinta-suave),
+      selected-state-background-color: var(--gf-superficie),
+      selected-state-text-color: var(--gf-tinta),
+      divider-color: transparent,
+      label-text-weight: 600,
+    )
+  );
+
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background: var(--gf-trilho);
+  border: 0;
+  border-radius: 0.75rem;
+}
+
+.segmentado .mat-button-toggle {
+  border: 0 !important;
+  border-radius: 0.625rem;
+}
+
+.segmentado .mat-button-toggle-checked {
+  box-shadow: 0 1px 3px rgb(16 32 27 / 12%);
+}
+
+/* Chapa de posição: sigla em fonte de numeração de camisa. */
+.camisa {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.75rem;
+  height: 2.25rem;
+  padding: 0 0.375rem;
+  font-family: var(--gf-fonte-titulo);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #fff;
+  background: var(--gf-gramado);
+  border-radius: 0.5rem;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gf-destaque);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Painel do sino (mat-menu fica no overlay, fora do componente). */
+.menu-de-fontes.mat-mdc-menu-panel {
+  width: min(24rem, calc(100vw - 2rem));
+  max-width: none;
+}
+
+.painel-sino.mat-mdc-menu-panel {
+  width: min(24rem, calc(100vw - 1.5rem));
+  max-width: none;
+}
+
+.painel-sino .mat-mdc-menu-content {
+  padding: 0;
+}
+
+.painel-sino .cabeca,
+.painel-sino .pe {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1rem;
+}
+
+.painel-sino .cabeca {
+  border-bottom: 1px solid var(--gf-borda);
+}
+
+.painel-sino .pe {
+  border-top: 1px solid var(--gf-borda);
+}
+
+.painel-sino .pe a,
+.painel-sino .link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 0.8125rem/1.4 var(--gf-fonte-texto);
+  color: var(--gf-destaque);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.painel-sino .item {
+  display: flex;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-bottom: 1px solid var(--gf-borda);
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--gf-tinta);
+  cursor: pointer;
+}
+
+.painel-sino .item:hover,
+.painel-sino .item:focus-visible {
+  background: var(--gf-fundo);
+}
+
+.painel-sino .marca {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: 0.4rem;
+  border-radius: 50%;
+  background: var(--status-neutro);
+}
+
+.painel-sino .item.CRITICO .marca {
+  background: var(--status-critico);
+}
+
+.painel-sino .item.ATENCAO .marca {
+  background: var(--cartao-amarelo);
+}
+
+.painel-sino .item.INFORMATIVO .marca {
+  background: var(--status-bom);
+}
+
+.painel-sino .item:not(.nao-lida) .marca {
+  opacity: 0.25;
+}
+
+.painel-sino .texto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  font-size: 0.875rem;
+}
+
+.painel-sino .item:not(.nao-lida) strong {
+  font-weight: 500;
+}
+
+.painel-sino .texto span,
+.painel-sino .texto small,
+.painel-sino .vazio {
+  color: var(--gf-tinta-suave);
+}
+
+.painel-sino .vazio {
+  margin: 0;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  font-size: 0.875rem;
+}
+
+/* Impressão (relatório em PDF): só o conteúdo, em fundo branco, sem barras nem menus abertos. */
+@media print {
+  .cdk-overlay-container {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+}

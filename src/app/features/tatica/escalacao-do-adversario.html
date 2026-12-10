@@ -1,0 +1,283 @@
+@if (carregando()) {
+  <p class="subtitulo" role="status">Carregando a escalação do adversário…</p>
+} @else if (erro(); as e) {
+  <section class="painel painel-corpo aviso-geral" role="alert">
+    <p>{{ e.texto }}</p>
+    @if (e.tentar) {
+      <button mat-stroked-button type="button" (click)="tentarDeNovo()">Tentar de novo</button>
+    }
+  </section>
+} @else if (escalacao(); as e) {
+  <div class="grade">
+    <section class="painel" aria-labelledby="titulo-campo-adversario">
+      <div class="painel-titulo">
+        <h2 id="titulo-campo-adversario">{{ e.adversarioNome }}</h2>
+        @if (e.formacao) {
+          <span class="formacao">{{ e.formacao }}</span>
+        }
+      </div>
+      <div class="painel-corpo campo-corpo">
+        @if (e.semDado) {
+          <app-gramado rotulo="Campo do adversário, sem dado">
+            <div class="sem-dado-no-campo">
+              <strong>Sem dado</strong>
+              <span>{{ e.semDado }}.</span>
+            </div>
+          </app-gramado>
+        } @else {
+          @if (e.base) {
+            <p class="base">{{ explicacao[e.base] }}</p>
+          }
+          @if (e.formacao) {
+            <app-gramado [rotulo]="'Campo do ' + e.adversarioNome + ', ataque para cima'">
+              @for (j of e.titulares; track $index; let i = $index) {
+                <button
+                  type="button"
+                  class="lugar"
+                  [class.aberto]="aberto() === i"
+                  [style.left.%]="j.x"
+                  [style.top.%]="100 - (j.y ?? 0)"
+                  [attr.aria-label]="descricao(j)"
+                  [attr.aria-expanded]="aberto() === i"
+                  (click)="abrir(i)"
+                >
+                  @if (j.nome) {
+                    <span class="disco">
+                      {{ sigla(j) }}
+                      @if (j.cartoes && j.cartoes.amarelosAcumulados > 0) {
+                        <span class="amarelos">{{ j.cartoes.amarelosAcumulados }}</span>
+                      }
+                      @if (j.status && j.status !== 'DISPONIVEL') {
+                        <span class="marca {{ grupoDoStatus[j.status] }}">
+                          <app-icone
+                            [nome]="
+                              j.status === 'LESIONADO'
+                                ? 'medico'
+                                : j.status === 'INCERTO'
+                                  ? 'alerta'
+                                  : 'cartao'
+                            "
+                          />
+                        </span>
+                      }
+                    </span>
+                    <span class="nome" [class]="grupoDoSelo[j.selo]">
+                      <app-icone
+                        [nome]="
+                          j.selo === 'CONFIRMADO_OFICIAL'
+                            ? 'verificado'
+                            : j.selo === 'IMPRENSA'
+                              ? 'fonte'
+                              : 'alerta'
+                        "
+                      />
+                      <span>{{ nomeCurto(j.nome) }}</span>
+                    </span>
+                  } @else {
+                    <span class="disco vago">{{ sigla(j) }}</span>
+                    <span class="nome vago">Em aberto</span>
+                  }
+                </button>
+              }
+            </app-gramado>
+          } @else {
+            <p class="base">
+              <strong>Formação: sem dado.</strong> A fonte não publicou a formação, então os
+              titulares aparecem só na lista.
+            </p>
+          }
+
+          @if (jogadorAberto(); as j) {
+            <div class="cartao" role="region" aria-label="Jogador selecionado">
+              <div class="cartao-topo">
+                <strong>{{ j.nome ?? 'Vaga em aberto' }}</strong>
+                @if (j.nome) {
+                  <app-selo-da-afirmacao
+                    [selo]="j.selo"
+                    [rotulo]="j.rotuloDoSelo"
+                    [fontes]="fontes(j)"
+                  />
+                }
+              </div>
+              @if (j.observacao) {
+                <p>{{ j.observacao }}.</p>
+              }
+              @if (j.nome) {
+                <dl>
+                  <div>
+                    <dt>Status</dt>
+                    <dd>
+                      @if (j.status) {
+                        {{ rotuloDoStatus[j.status]
+                        }}{{ j.seloDoStatus ? ' · ' + rotuloDoSelo[j.seloDoStatus] : '' }}
+                      } @else {
+                        Nada informado pelas fontes
+                      }
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Cartões</dt>
+                    <dd>
+                      {{ cartoes(j) }}
+                      @if (j.cartoesSemDado) {
+                        <small>{{ j.cartoesSemDado }}.</small>
+                      }
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Fadiga</dt>
+                    <dd>Sem dado</dd>
+                  </div>
+                  @if (uso(j)) {
+                    <div>
+                      <dt>Histórico</dt>
+                      <dd>{{ uso(j) }}</dd>
+                    </div>
+                  }
+                </dl>
+              }
+            </div>
+          }
+
+          <ul class="legenda" aria-label="Legenda dos selos">
+            @for (l of legenda; track l.selo) {
+              <li>
+                <span class="amostra {{ grupoDoSelo[l.selo] }}"></span>
+                <span
+                  ><strong>{{ l.rotulo }}.</strong> {{ l.explicacao }}</span
+                >
+              </li>
+            }
+          </ul>
+          <p class="nota">
+            Fadiga do adversário: sem dado (não há carga de treino dele).
+            @if (semCartoes(); as motivo) {
+              Cartões: sem dado. {{ motivo }}.
+            }
+          </p>
+        }
+      </div>
+    </section>
+
+    <div class="lateral">
+      @if (!e.semDado) {
+        <section class="painel" aria-labelledby="titulo-titulares-adversario">
+          <div class="painel-titulo">
+            <h2 id="titulo-titulares-adversario">Titulares prováveis</h2>
+          </div>
+          <ul class="lista titulares">
+            @for (j of e.titulares; track $index) {
+              <li>
+                <span class="camisa">{{ sigla(j) }}</span>
+                @if (j.nome) {
+                  <span class="quem">
+                    <span class="nome-inteiro">{{ j.nome }}</span>
+                    @if (j.status && j.status !== 'DISPONIVEL') {
+                      <span class="status {{ grupoDoStatus[j.status] }}">{{
+                        rotuloDoStatus[j.status]
+                      }}</span>
+                    }
+                    @if (j.observacao) {
+                      <small>{{ j.observacao }}.</small>
+                    }
+                  </span>
+                  <app-selo-da-afirmacao
+                    [selo]="j.selo"
+                    [rotulo]="j.rotuloDoSelo"
+                    [fontes]="fontes(j)"
+                  />
+                } @else {
+                  <span class="quem">
+                    <span class="nome-inteiro">Vaga em aberto</span>
+                    <small>{{ j.observacao }}.</small>
+                  </span>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      <section class="painel" aria-labelledby="titulo-fora-adversario">
+        <div class="painel-titulo">
+          <h2 id="titulo-fora-adversario">Fora do jogo</h2>
+          <span class="meta">lesionados e suspensos</span>
+        </div>
+        <ul class="lista fora">
+          @for (f of e.fora; track f.nome) {
+            <li>
+              <span class="quem">
+                <span class="nome-inteiro">{{ f.nome }}</span>
+                <span class="status {{ grupoDoStatus[f.status] }}">{{
+                  rotuloDoStatus[f.status]
+                }}</span>
+                @if (f.titularNoUltimoJogo) {
+                  <small>Titular no último jogo.</small>
+                }
+              </span>
+              <app-selo-da-afirmacao
+                [selo]="f.selo"
+                [rotulo]="f.rotuloDoSelo"
+                [fontes]="fontes(f)"
+              />
+            </li>
+          } @empty {
+            <li class="vazio">As fontes não informam lesionados nem suspensos.</li>
+          }
+        </ul>
+      </section>
+
+      @if (!e.semDado) {
+        <section class="painel" aria-labelledby="titulo-banco-adversario">
+          <div class="painel-titulo">
+            <h2 id="titulo-banco-adversario">Banco provável</h2>
+            @if (e.base !== 'JOGO') {
+              <span class="meta">relacionados no último jogo</span>
+            }
+          </div>
+          <div class="painel-corpo fichas">
+            @for (j of e.reservas; track $index) {
+              <span class="chip"
+                >{{ j.nome }}
+                @if (j.status && j.status !== 'DISPONIVEL') {
+                  <em>{{ rotuloDoStatus[j.status] }}</em>
+                }
+              </span>
+            } @empty {
+              <p class="vazio">Sem dado: a fonte não publicou o banco.</p>
+            }
+          </div>
+        </section>
+      }
+
+      @if (e.ultimoJogo; as u) {
+        <section class="painel" aria-labelledby="titulo-ultimo-adversario">
+          <div class="painel-titulo">
+            <h2 id="titulo-ultimo-adversario">Diante do último jogo</h2>
+            <span class="meta">
+              {{ dataPorExtenso(u.dataHora) }}{{ u.formacao ? ' · ' + u.formacao : '' }}
+            </span>
+          </div>
+          <div class="painel-corpo mudancas">
+            <div>
+              <h3>Entraram</h3>
+              @for (n of u.entraram; track n) {
+                <span class="chip entrou">{{ n }}</span>
+              } @empty {
+                <p class="vazio">Ninguém novo.</p>
+              }
+            </div>
+            <div>
+              <h3>Saíram</h3>
+              @for (n of u.sairam; track n) {
+                <span class="chip">{{ n }}</span>
+              } @empty {
+                <p class="vazio">Ninguém saiu.</p>
+              }
+            </div>
+          </div>
+        </section>
+      }
+    </div>
+  </div>
+}

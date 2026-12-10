@@ -1,0 +1,263 @@
+:host {
+  display: block;
+}
+
+.acoes-topo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.erro {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+
+  app-icone {
+    flex: none;
+    color: var(--status-critico, #b3261e);
+  }
+}
+
+.novo {
+  margin-bottom: 1rem;
+}
+
+.formulario {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.tipos {
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--gf-tinta-suave);
+  }
+
+  .segmentado {
+    flex-wrap: wrap;
+  }
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 0.25rem 1rem;
+
+  .largo {
+    grid-column: 1 / -1;
+  }
+}
+
+.termos {
+  display: flex;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  color: var(--status-atencao);
+  background: var(--status-atencao-fundo);
+
+  > app-icone {
+    flex: none;
+    width: 1.2rem;
+    height: 1.2rem;
+    margin-top: 0.1rem;
+  }
+
+  p {
+    margin: 0 0 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  // A caixa de aviso tem cor fixa de status: o texto da confirmação não segue o modo escuro.
+  mat-checkbox {
+    --mat-checkbox-label-text-color: var(--status-atencao);
+    --mat-checkbox-unselected-icon-color: var(--status-atencao);
+    --mat-checkbox-unselected-hover-icon-color: var(--status-atencao);
+    --mat-checkbox-unselected-focus-icon-color: var(--status-atencao);
+  }
+
+  .erro-campo {
+    color: #b3261e;
+  }
+}
+
+.botoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.quem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 1rem;
+  padding: 1rem 1.25rem;
+
+  h2 {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .dica {
+    margin: 0.2rem 0 0;
+  }
+}
+
+.dica,
+.detalhe,
+.vazio {
+  font-size: 0.85rem;
+  color: var(--gf-tinta-suave);
+}
+
+.dica {
+  margin: 0.6rem 0 0;
+}
+
+.fontes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fonte {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.1rem 1.25rem;
+
+  &.pausada {
+    h3,
+    .peso,
+    .selos {
+      opacity: 0.6;
+    }
+  }
+}
+
+.cabeca {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+
+  > div {
+    min-width: 0;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+}
+
+.site {
+  display: block;
+  overflow: hidden;
+  font-size: 0.8rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--gf-tinta-suave);
+}
+
+.selos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.selo {
+  padding: 0.15rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 999px;
+  color: var(--gf-tinta-suave);
+  background: var(--gf-trilho);
+
+  &.tipo {
+    color: var(--gf-tinta);
+  }
+
+  &.relatorio {
+    color: var(--status-bom);
+    background: var(--status-bom-fundo);
+  }
+}
+
+.peso {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.8rem;
+  color: var(--gf-tinta-suave);
+
+  strong {
+    font-family: var(--gf-fonte-titulo);
+    font-size: 1rem;
+    color: var(--gf-tinta);
+  }
+}
+
+.trilho {
+  height: 0.4rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--gf-trilho);
+}
+
+.barra {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--mat-sys-primary);
+}
+
+.detalhe {
+  margin: 0;
+}
+
+.ajustar {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+.ajuste {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--gf-trilho);
+}
+
+.erro-campo {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--status-critico, #b3261e);
+}
+
+@media (max-width: 600px) {
+  .quem .segmentado {
+    display: flex;
+    width: 100%;
+
+    mat-button-toggle {
+      flex: 1;
+      --mat-button-toggle-label-text-size: 0.8rem;
+    }
+  }
+}

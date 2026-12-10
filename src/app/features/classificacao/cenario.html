@@ -1,0 +1,158 @@
+<section class="painel" aria-labelledby="titulo-cenario">
+  <div class="painel-titulo">
+    <h2 id="titulo-cenario">Cenário do seu clube</h2>
+  </div>
+  <div class="painel-corpo corpo">
+    @if (erro()) {
+      <p class="aviso critico" role="alert">
+        <app-icone nome="alerta" />Não foi possível calcular o cenário.
+      </p>
+    } @else if (cenario(); as c) {
+      @if (c.motivo === 'CLUBE_SEM_JOGOS') {
+        <p class="nota">Seu clube não tem jogos nesta competição.</p>
+      } @else if (c.motivo === 'CALENDARIO_INCOMPLETO') {
+        <p>
+          O calendário parece incompleto: {{ c.jogosCadastrados }} jogos para {{ c.times }} times
+          não fecham um turno nem turno e returno. Faltando jogos, o cálculo daria certezas falsas.
+        </p>
+        <button mat-stroked-button type="button" (click)="confirmarCalendario()">
+          Não falta nenhum jogo, calcular
+        </button>
+      } @else if (calculo(); as k) {
+        @if (!c.calendarioCompleto) {
+          <p class="aviso atencao">
+            <app-icone nome="alerta" />Só valem os {{ c.jogosCadastrados }} jogos cadastrados. Se
+            faltar jogo, o cenário muda.
+          </p>
+        }
+        <dl class="resumo">
+          <div>
+            <dt>Posição final</dt>
+            <dd>{{ posicao(k.posicaoFinal) }}</dd>
+          </div>
+          <div>
+            <dt>Pontos</dt>
+            <dd>
+              {{ k.pontos }} <small>de até {{ k.pontosMaximos }}</small>
+            </dd>
+          </div>
+          <div>
+            <dt>Jogos por fazer</dt>
+            <dd>{{ k.jogosRestantes }}</dd>
+          </div>
+        </dl>
+
+        @if (k.metas.length) {
+          <ul class="metas" aria-label="Situação em cada zona">
+            @for (m of k.metas; track m.zona.inicio) {
+              <li>
+                <span class="meta-nome">
+                  <i [style.background]="corCss(m.zona.cor)"></i>
+                  <strong>{{ nomeDaMeta(m) }}</strong>
+                  <small>até o {{ m.limite }}º</small>
+                </span>
+                <span class="situacao" [class]="m.situacao">{{ rotulo[m.situacao] }}</span>
+                @for (frase of pontosDaMeta(m); track frase) {
+                  <span class="nota">{{ frase }}</span>
+                }
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="nota">
+            Sem zonas definidas, não há meta para avaliar.
+            @if (podeEditar()) {
+              <a
+                routerLink="/calendario/classificacao/regras"
+                [queryParams]="{ competicao: competicaoId() }"
+                >Definir zonas</a
+              >
+            }
+          </p>
+        }
+
+        @if (k.passos.length) {
+          <div class="proximos">
+            <h3>Se no próximo jogo…</h3>
+            <p class="nota">
+              @for (j of k.proximos; track j.partidaId) {
+                {{ $first ? 'Próximo:' : 'Depois:' }} {{ j.adversario.nome }} ({{
+                  j.mandante ? 'em casa' : 'fora'
+                }}{{ j.adiado ? ', adiado' : '' }}){{ $last ? '' : ' · ' }}
+              }
+            </p>
+            <div class="rolagem">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Resultado</th>
+                    <th scope="col">Pontos</th>
+                    <th scope="col">Posição final</th>
+                    @for (m of k.metas; track m.zona.inicio) {
+                      <th scope="col">{{ nomeDaMeta(m) }}</th>
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (p of k.passos; track $index) {
+                    <tr>
+                      <th scope="row">{{ seAcontecer(p) }}</th>
+                      <td data-rotulo="Pontos">{{ p.pontos }}</td>
+                      <td data-rotulo="Posição final">{{ posicao(p.posicaoFinal) }}</td>
+                      @for (s of p.situacoes; track $index) {
+                        <td [attr.data-rotulo]="nomeDaMeta(k.metas[$index])">
+                          <span class="situacao" [class]="s">{{ rotulo[s] }}</span>
+                        </td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        }
+
+        @if (podeExplicar) {
+          <div class="explicacao" aria-live="polite">
+            @if (explicacao(); as e) {
+              <h3>Em linguagem simples</h3>
+              @for (p of e.paragrafos; track $index) {
+                <p>{{ p.texto }}</p>
+              }
+              <details>
+                <summary>De onde vêm os números</summary>
+                <ul>
+                  @for (p of e.paragrafos; track $index) {
+                    @for (b of p.baseadoEm; track b) {
+                      <li>{{ b }}</li>
+                    }
+                  }
+                </ul>
+              </details>
+              <p class="nota">Texto escrito por IA a partir do cálculo acima.</p>
+            } @else {
+              <button
+                mat-stroked-button
+                type="button"
+                [disabled]="explicando()"
+                (click)="explicar()"
+              >
+                {{ explicando() ? 'Escrevendo…' : 'Explicar em linguagem simples' }}
+              </button>
+            }
+            @if (erroDaExplicacao(); as mensagem) {
+              <p class="aviso critico" role="alert"><app-icone nome="alerta" />{{ mensagem }}</p>
+            }
+          </div>
+        }
+
+        <p class="nota metodo">
+          Cálculo matemático, não é previsão nem probabilidade: considera qualquer resultado e
+          qualquer placar nos jogos que faltam, com o desempate desta competição. {{ metodo() }}
+        </p>
+      }
+    } @else {
+      <p class="nota">Calculando…</p>
+    }
+  </div>
+</section>

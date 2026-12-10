@@ -1,0 +1,147 @@
+<header class="pagina-topo">
+  <div>
+    <h1>Disciplina</h1>
+    <p class="subtitulo">Cartões, pendurados e suspensos do elenco</p>
+  </div>
+  <mat-form-field class="filtro" subscriptSizing="dynamic">
+    <mat-label>Competição</mat-label>
+    <mat-select [value]="filtro()" (selectionChange)="filtrar($event.value)">
+      <mat-option [value]="emDisputa">Temporada atual em diante</mat-option>
+      @for (c of competicoes(); track c.id) {
+        <mat-option [value]="c.id">{{ c.nome }} {{ c.temporada }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</header>
+
+@if (erro()) {
+  <p class="painel painel-corpo" role="alert">
+    Não foi possível carregar a disciplina. Recarregue a página.
+  </p>
+}
+
+<section class="resumo" aria-label="Resumo disciplinar">
+  <div class="painel kpi critico">
+    <span><i class="ponto"></i>Suspensos</span>
+    <strong>{{ situacoes() ? suspensos().length : '–' }}</strong>
+  </div>
+  <div class="painel kpi atencao">
+    <span><i class="ponto"></i>Pendurados</span>
+    <strong>{{ situacoes() ? pendurados().length : '–' }}</strong>
+  </div>
+  <div class="painel kpi">
+    <span><app-cartao tipo="AMARELO" />Amarelos</span>
+    <strong>{{ totais()?.amarelos ?? '–' }}</strong>
+  </div>
+  <div class="painel kpi">
+    <span><app-cartao tipo="VERMELHO" />Vermelhos</span>
+    <strong>{{ totais()?.vermelhos ?? '–' }}</strong>
+  </div>
+</section>
+
+<div class="grade">
+  <section class="painel" aria-labelledby="titulo-atletas">
+    <div class="painel-titulo">
+      <h2 id="titulo-atletas">Atletas com cartão</h2>
+      <span class="nota">Suspensos primeiro, depois pendurados</span>
+    </div>
+    @if (situacoes(); as lista) {
+      <ul class="lista">
+        @for (s of lista; track s.atleta.id + s.competicaoId) {
+          <li [class]="s.estado">
+            <span class="camisa" [attr.title]="rotuloPosicao(s.atleta.posicao)">{{
+              siglaPosicao(s.atleta.posicao)
+            }}</span>
+            <span class="quem">
+              <a [routerLink]="['/elenco', s.atleta.id]">{{ s.atleta.nome }}</a>
+              @if (variasCompeticoes()) {
+                <span class="competicao">{{ s.competicaoNome }}</span>
+              }
+            </span>
+            <span
+              class="acumulo"
+              [attr.aria-label]="
+                s.amarelosAcumulados + ' de ' + s.amarelosParaSuspensao + ' amarelos para suspensão'
+              "
+            >
+              @if (s.amarelosParaSuspensao <= limiteParaMarcadores) {
+                @for (
+                  m of marcadores(s.amarelosAcumulados, s.amarelosParaSuspensao);
+                  track $index
+                ) {
+                  <i class="marca" [class.cheia]="m" aria-hidden="true"></i>
+                }
+              } @else {
+                <span aria-hidden="true"
+                  >{{ s.amarelosAcumulados }}/{{ s.amarelosParaSuspensao }}</span
+                >
+              }
+            </span>
+            <span class="totais">
+              <span><app-cartao tipo="AMARELO" />{{ s.amarelos }}</span>
+              <span><app-cartao tipo="VERMELHO" />{{ s.vermelhos }}</span>
+            </span>
+            <span class="estado {{ estados[s.estado].grupo }}">
+              {{ estados[s.estado].rotulo }}
+              @if (s.jogosDeSuspensao > 0) {
+                · {{ rotuloJogos(s.jogosDeSuspensao) }}
+              }
+            </span>
+          </li>
+        } @empty {
+          <li class="vazio">
+            <app-icone nome="cartao" />
+            Nenhum cartão nesta seleção. Os cartões são lançados no detalhe de cada partida.
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="carregando painel-corpo">Carregando…</p>
+    }
+  </section>
+
+  <aside class="lateral">
+    <section class="painel destaque critico" aria-labelledby="titulo-suspensos">
+      <div class="painel-titulo">
+        <h2 id="titulo-suspensos">Fora do próximo jogo</h2>
+        <span class="contagem">{{ suspensos().length }}</span>
+      </div>
+      <ul class="compacta">
+        @for (s of suspensos(); track s.atleta.id + s.competicaoId) {
+          <li>
+            <app-cartao [tipo]="s.vermelhos > 0 ? 'VERMELHO' : 'AMARELO'" tamanho="medio" />
+            <span class="quem">
+              <a [routerLink]="['/elenco', s.atleta.id]">{{ s.atleta.nome }}</a>
+              <span class="competicao">{{ s.competicaoNome }}</span>
+            </span>
+            <strong>{{ rotuloJogos(s.jogosDeSuspensao) }}</strong>
+          </li>
+        } @empty {
+          <li class="nota">Ninguém suspenso.</li>
+        }
+      </ul>
+    </section>
+
+    <section class="painel destaque atencao" aria-labelledby="titulo-pendurados">
+      <div class="painel-titulo">
+        <h2 id="titulo-pendurados">Pendurados</h2>
+        <span class="contagem">{{ pendurados().length }}</span>
+      </div>
+      <ul class="compacta">
+        @for (s of pendurados(); track s.atleta.id + s.competicaoId) {
+          <li>
+            <app-cartao tipo="AMARELO" tamanho="medio" />
+            <span class="quem">
+              <a [routerLink]="['/elenco', s.atleta.id]">{{ s.atleta.nome }}</a>
+              <span class="competicao">{{ s.competicaoNome }}</span>
+            </span>
+            <strong>{{ s.amarelosAcumulados }}/{{ s.amarelosParaSuspensao }}</strong>
+          </li>
+        } @empty {
+          <li class="nota">Ninguém pendurado.</li>
+        }
+      </ul>
+      <p class="nota rodape">Mais um amarelo e o atleta cumpre suspensão.</p>
+    </section>
+  </aside>
+</div>

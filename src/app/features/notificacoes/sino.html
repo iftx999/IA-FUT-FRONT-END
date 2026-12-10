@@ -1,0 +1,60 @@
+<button
+  mat-icon-button
+  type="button"
+  class="sino"
+  [class]="tom()"
+  [matMenuTriggerFor]="painel"
+  (menuOpened)="abrir()"
+  [matBadge]="notificacoes.naoLidas() > 99 ? '99+' : notificacoes.naoLidas()"
+  [matBadgeHidden]="notificacoes.naoLidas() === 0"
+  matBadgeSize="medium"
+  matBadgeColor="warn"
+  [attr.aria-label]="
+    notificacoes.naoLidas() === 0
+      ? 'Notificações'
+      : 'Notificações: ' + notificacoes.naoLidas() + ' não lida(s)'
+  "
+  matTooltip="Notificações"
+>
+  <app-icone nome="sino" />
+</button>
+
+<mat-menu #painel="matMenu" class="painel-sino" xPosition="before">
+  <div
+    class="cabeca"
+    tabindex="-1"
+    (click)="$event.stopPropagation()"
+    (keydown)="$event.stopPropagation()"
+  >
+    <strong>Notificações</strong>
+    @if (notificacoes.naoLidas() > 0) {
+      <button type="button" class="link" (click)="lerTodas()">Marcar todas como lidas</button>
+    }
+  </div>
+  @if (recentes(); as lista) {
+    @for (n of lista; track n.id) {
+      <button
+        type="button"
+        class="item"
+        [class.nao-lida]="!n.lidaEm"
+        [class]="n.prioridade"
+        (click)="abrirNotificacao(n)"
+      >
+        <span class="marca" aria-hidden="true"></span>
+        <span class="texto">
+          <strong>{{ n.titulo }}</strong>
+          <span>{{ n.mensagem }}</span>
+          <small>{{ quando(n.criadaEm) }}</small>
+        </span>
+      </button>
+    } @empty {
+      <p class="vazio">Nenhum alerta por enquanto.</p>
+    }
+  } @else {
+    <p class="vazio">Carregando…</p>
+  }
+  <div class="pe">
+    <a routerLink="/notificacoes">Ver todas</a>
+    <a routerLink="/notificacoes/preferencias">Preferências</a>
+  </div>
+</mat-menu>

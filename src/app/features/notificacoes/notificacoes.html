@@ -1,0 +1,77 @@
+<header class="pagina-topo">
+  <div>
+    <h1>Notificações</h1>
+    <p class="subtitulo">
+      Cartões, lesões e fadiga do elenco, relatórios do adversário e falhas das fontes de dados
+    </p>
+  </div>
+  <a mat-stroked-button routerLink="/notificacoes/preferencias">
+    <app-icone nome="ajustes" />Preferências
+  </a>
+</header>
+
+<section class="painel" aria-labelledby="titulo-alertas">
+  <div class="painel-titulo">
+    <h2 id="titulo-alertas">Alertas</h2>
+    <div class="acoes">
+      @if (servico.naoLidas() > 0) {
+        <button mat-button type="button" (click)="lerTodas()">Marcar todas como lidas</button>
+      }
+      <mat-button-toggle-group
+        class="segmentado"
+        [value]="visao()"
+        (change)="mudarVisao($event.value)"
+        aria-label="Quais notificações mostrar"
+      >
+        <mat-button-toggle value="TODAS">Todas</mat-button-toggle>
+        <mat-button-toggle value="NAO_LIDAS"
+          >Não lidas ({{ servico.naoLidas() }})</mat-button-toggle
+        >
+      </mat-button-toggle-group>
+    </div>
+  </div>
+
+  @if (erro()) {
+    <p class="vazio" role="alert">Não foi possível carregar as notificações.</p>
+  } @else if (lista() === null) {
+    <p class="vazio">Carregando…</p>
+  } @else {
+    @for (grupo of grupos(); track grupo.chave) {
+      <h3 class="dia">{{ grupo.titulo }}</h3>
+      <ul class="lista">
+        @for (n of grupo.itens; track n.id) {
+          <li [class.nao-lida]="!n.lidaEm" [class]="n.prioridade">
+            <span class="selo">{{ rotuloPrioridade[n.prioridade] }}</span>
+            <button type="button" class="texto" (click)="abrir(n)">
+              <strong>{{ n.titulo }}</strong>
+              <span>{{ n.mensagem }}</span>
+            </button>
+            <small class="quando">{{ quando(n.criadaEm) }}</small>
+            @if (!n.lidaEm) {
+              <button
+                mat-button
+                type="button"
+                class="ler"
+                (click)="ler(n)"
+                [attr.aria-label]="'Marcar como lida: ' + n.titulo"
+              >
+                Lida
+              </button>
+            } @else {
+              <span class="lida" aria-label="Lida"><app-icone nome="confirmar" /></span>
+            }
+          </li>
+        }
+      </ul>
+    } @empty {
+      <p class="vazio">
+        {{ visao() === 'NAO_LIDAS' ? 'Tudo lido por aqui.' : 'Nenhum alerta por enquanto.' }}
+      </p>
+    }
+    @if ((lista()?.length ?? 0) < total()) {
+      <div class="mais">
+        <button mat-stroked-button type="button" (click)="carregarMais()">Carregar mais</button>
+      </div>
+    }
+  }
+</section>

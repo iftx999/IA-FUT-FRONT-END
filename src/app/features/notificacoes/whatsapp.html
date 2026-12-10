@@ -1,0 +1,112 @@
+<section class="painel" aria-labelledby="titulo-whatsapp">
+  <div class="painel-titulo">
+    <h2 id="titulo-whatsapp">WhatsApp</h2>
+    @if (situacao()?.telefone) {
+      <span class="ligado"><app-icone nome="confirmar" />Ligado</span>
+    }
+  </div>
+  <div class="painel-corpo corpo">
+    @if (erro(); as mensagem) {
+      <p class="erro" role="alert"><app-icone nome="alerta" />{{ mensagem }}</p>
+    }
+    @if (situacao(); as s) {
+      @if (!s.disponivel) {
+        <p class="nota">O WhatsApp não está configurado neste ambiente.</p>
+      } @else if (s.aguardandoCodigo) {
+        <form (ngSubmit)="confirmar()">
+          <p>
+            Digite o código que mandamos para o número <strong>{{ s.aguardandoCodigo }}</strong>
+          </p>
+          <mat-form-field class="codigo">
+            <mat-label>Código de 6 números</mat-label>
+            <input
+              matInput
+              name="codigo"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              maxlength="6"
+              [ngModel]="codigo()"
+              (ngModelChange)="codigo.set($event)"
+            />
+          </mat-form-field>
+          <div class="acoes">
+            <button
+              mat-flat-button
+              type="submit"
+              [disabled]="ocupado() || codigo().trim().length !== 6"
+            >
+              Confirmar número
+            </button>
+            <button mat-button type="button" [disabled]="ocupado()" (click)="outroNumero()">
+              Usar outro número
+            </button>
+          </div>
+        </form>
+      } @else if (s.telefone && !trocando()) {
+        <p>
+          Os alertas marcados na coluna WhatsApp chegam no número <strong>{{ s.telefone }}</strong>
+        </p>
+        <div class="acoes">
+          <button mat-stroked-button type="button" [disabled]="ocupado()" (click)="sair()">
+            Sair do WhatsApp
+          </button>
+          <button mat-button type="button" [disabled]="ocupado()" (click)="trocando.set(true)">
+            Trocar número
+          </button>
+        </div>
+        <p class="nota">
+          @if (s.desde) {
+            Autorizado por você em {{ desde(s.desde) }}.
+          }
+          Sair vale na hora. Responder SAIR a uma mensagem faz o mesmo.
+        </p>
+      } @else {
+        <form (ngSubmit)="pedir()">
+          <mat-form-field>
+            <mat-label>Seu celular, com DDD</mat-label>
+            <input
+              matInput
+              name="telefone"
+              type="tel"
+              autocomplete="tel-national"
+              maxlength="30"
+              [ngModel]="telefone()"
+              (ngModelChange)="telefone.set($event)"
+            />
+            <mat-hint>Mandamos um código para confirmar que o número é seu.</mat-hint>
+          </mat-form-field>
+          <mat-checkbox name="aceito" [ngModel]="aceito()" (ngModelChange)="aceito.set($event)">
+            {{ s.termo }}
+          </mat-checkbox>
+          <div class="acoes">
+            <button
+              mat-flat-button
+              type="submit"
+              [disabled]="ocupado() || !aceito() || !telefone().trim()"
+            >
+              Receber código
+            </button>
+            @if (trocando()) {
+              <button mat-button type="button" (click)="trocando.set(false)">
+                Manter o número atual
+              </button>
+            }
+          </div>
+        </form>
+      }
+      @if (s.disponivel && uso(); as u) {
+        <p class="uso" [class.perto]="u.mensagens >= u.limite">
+          <strong>Uso do clube hoje:</strong> {{ u.mensagens }} de {{ u.limite }} mensagens
+          @if (u.bloqueadas > 0) {
+            · {{ u.bloqueadas }} não {{ u.bloqueadas === 1 ? 'saiu' : 'saíram' }} pelo limite
+          }
+          @if (u.falhas > 0) {
+            · {{ u.falhas }} com falha na entrega
+          }
+        </p>
+      }
+    } @else if (!erro()) {
+      <p class="nota">Carregando…</p>
+    }
+  </div>
+</section>

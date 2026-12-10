@@ -1,0 +1,239 @@
+.corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  align-items: flex-start;
+
+  > * {
+    max-width: 100%;
+  }
+}
+
+p,
+h3 {
+  margin: 0;
+}
+
+h3 {
+  font-family: var(--gf-fonte-titulo);
+  font-size: 1.125rem;
+}
+
+.nota {
+  font-size: 0.8125rem;
+  color: var(--gf-tinta-suave);
+}
+
+.resumo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2.5rem;
+  margin: 0;
+
+  dt {
+    font-size: 0.8125rem;
+    color: var(--gf-tinta-suave);
+  }
+
+  dd {
+    margin: 0;
+    font-family: var(--gf-fonte-titulo);
+    font-size: 1.75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  small {
+    font-family: var(--gf-fonte-texto);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: var(--gf-tinta-suave);
+  }
+}
+
+.metas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+  align-self: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    align-items: flex-start;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--gf-borda);
+    border-radius: var(--gf-raio);
+  }
+}
+
+.meta-nome {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  align-items: center;
+
+  i {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 0.2rem;
+  }
+
+  small {
+    color: var(--gf-tinta-suave);
+  }
+}
+
+.situacao {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--status-neutro);
+  background: var(--status-neutro-fundo);
+
+  &.GARANTIDO {
+    color: var(--status-bom);
+    background: var(--status-bom-fundo);
+  }
+
+  &.POSSIVEL {
+    color: var(--status-atencao);
+    background: var(--status-atencao-fundo);
+  }
+
+  &.IMPOSSIVEL {
+    color: var(--status-critico);
+    background: var(--status-critico-fundo);
+  }
+}
+
+.proximos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-self: stretch;
+}
+
+.rolagem {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 0.6rem 0.75rem 0.6rem 0;
+  border-top: 1px solid var(--gf-borda);
+  text-align: left;
+  white-space: nowrap;
+}
+
+tbody th {
+  font-weight: 500;
+}
+
+thead th {
+  border-top: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--gf-tinta-suave);
+}
+
+.explicacao {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: flex-start;
+  max-width: 46rem;
+
+  ul {
+    margin: 0.5rem 0 0;
+    padding-left: 1.25rem;
+    font-size: 0.8125rem;
+    color: var(--gf-tinta-suave);
+  }
+
+  summary {
+    cursor: pointer;
+    font-size: 0.875rem;
+  }
+}
+
+.metodo {
+  align-self: stretch;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--gf-borda);
+}
+
+.aviso {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border-radius: var(--gf-raio);
+
+  &.critico {
+    color: var(--status-critico);
+    background: var(--status-critico-fundo);
+  }
+
+  &.atencao {
+    color: var(--status-atencao);
+    background: var(--status-atencao-fundo);
+  }
+}
+
+/* No celular cada resultado vira um bloco, com o nome da coluna ao lado do valor. */
+@media (width < 40rem) {
+  thead {
+    display: none;
+  }
+
+  table,
+  tbody,
+  tr,
+  tbody th,
+  td {
+    display: block;
+  }
+
+  tr {
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--gf-borda);
+  }
+
+  tbody th,
+  td {
+    padding: 0.2rem 0;
+    border-top: 0;
+    white-space: normal;
+  }
+
+  tbody th {
+    font-weight: 700;
+  }
+
+  td {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+
+    &::before {
+      content: attr(data-rotulo);
+      font-size: 0.8125rem;
+      color: var(--gf-tinta-suave);
+    }
+  }
+}

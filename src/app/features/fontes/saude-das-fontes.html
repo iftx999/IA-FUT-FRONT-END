@@ -1,0 +1,273 @@
+<header class="pagina-topo">
+  <div>
+    <h1>Saúde das fontes</h1>
+    <p class="subtitulo">Quando cada fonte coletou, o que falhou e o que espera a sua revisão</p>
+  </div>
+  @if (fontes() !== null) {
+    <ul class="resumo" aria-label="Resumo das fontes">
+      <li class="bom">
+        <strong>{{ resumo().ativas }}</strong> {{ plural(resumo().ativas, 'ativa', 'ativas') }}
+      </li>
+      <li class="critico">
+        <strong>{{ resumo().comFalha }}</strong> com falha
+      </li>
+      <li class="neutro">
+        <strong>{{ resumo().pausadas }}</strong>
+        {{ plural(resumo().pausadas, 'pausada', 'pausadas') }}
+      </li>
+      <li class="atencao">
+        <strong>{{ paraRevisar() }}</strong> para revisar
+      </li>
+    </ul>
+  }
+</header>
+
+@if (erro()) {
+  <p class="painel vazio" role="alert">Não foi possível carregar as fontes.</p>
+} @else if (fontes() === null) {
+  <p class="painel vazio">Carregando…</p>
+} @else if (fontes()!.length === 0) {
+  <p class="painel vazio">Nenhuma fonte cadastrada. O gestor cadastra as fontes do clube.</p>
+} @else {
+  <section class="fontes" aria-label="Fontes">
+    @for (f of fontes(); track f.id) {
+      <article
+        class="painel fonte {{ grupoStatus[f.status] }}"
+        [attr.aria-busy]="ocupado() === f.id"
+      >
+        <header>
+          <div class="identidade">
+            <h2>{{ f.nome }}</h2>
+            <small>{{ rotuloTipo[f.tipo] }} · {{ f.conector }}</small>
+          </div>
+          <span class="status">{{ rotuloStatus[f.status] }}</span>
+        </header>
+
+        @if (f.status === 'COM_FALHA' && f.ultimoErro) {
+          <p class="erro-coleta">
+            <app-icone nome="alerta" />
+            <span>{{ f.ultimoErro }}</span>
+          </p>
+        }
+
+        <dl class="numeros">
+          <div>
+            <dt>Último sucesso</dt>
+            <dd>{{ f.ultimaComSucesso ? quando(f.ultimaComSucesso) : 'nunca' }}</dd>
+          </div>
+          <div>
+            <dt>Próxima coleta</dt>
+            <dd>
+              @if (f.proximaColeta) {
+                <span [attr.title]="momento(f.proximaColeta)">{{ daquiA(f.proximaColeta) }}</span>
+              } @else {
+                {{ f.status === 'DESATIVADA' ? 'pausada' : 'sem jogo à frente' }}
+              }
+            </dd>
+          </div>
+          <div class="taxa">
+            <dt>Falhas em {{ f.janelaDias }} dias</dt>
+            <dd>
+              {{ porcentagem(f.taxaDeFalha) }}
+              <small>{{ f.falhasRecentes }} de {{ f.coletasRecentes }}</small>
+            </dd>
+            <span class="barra" aria-hidden="true"
+              ><span [style.width.%]="(f.taxaDeFalha ?? 0) * 100"></span
+            ></span>
+          </div>
+          <div>
+            <dt>Tempo médio</dt>
+            <dd>{{ duracao(f.tempoMedioMs) }}</dd>
+          </div>
+          <div>
+            <dt>Volume</dt>
+            <dd>{{ volume(f.bytesRecentes) }}</dd>
+          </div>
+        </dl>
+
+        <footer>
+          <button
+            mat-button
+            type="button"
+            (click)="verColetas(f)"
+            [attr.aria-expanded]="abertas() === f.id"
+          >
+            <app-icone nome="historico" />Coletas recentes
+          </button>
+          <button
+            mat-button
+            type="button"
+            class="alternar"
+            [disabled]="ocupado() !== null"
+            (click)="alternar(f)"
+          >
+            {{ f.status === 'DESATIVADA' ? 'Ativar' : 'Pausar' }}
+          </button>
+        </footer>
+
+        @if (abertas() === f.id) {
+          <ol class="coletas">
+            @if (coletas(); as lista) {
+              @for (c of lista; track c.id) {
+                <li [class]="c.status">
+                  <span class="ponto" aria-hidden="true"></span>
+                  <span class="texto">
+                    <strong>{{ momento(c.concluidaEm ?? c.iniciadaEm) }}</strong>
+                    <small>
+                      {{ antecedencia(c.antecedenciaMin) }}
+                      @if (c.reexecucaoDe) {
+                        · refeita à mão
+                      }
+                      @if (c.status === 'FALHOU') {
+                        · {{ c.erro }}
+                      } @else if (c.status === 'EM_ANDAMENTO') {
+                        · em andamento
+                      }
+                    </small>
+                  </span>
+                  @if (c.status !== 'EM_ANDAMENTO' && f.status !== 'DESATIVADA') {
+                    <button
+                      mat-button
+                      type="button"
+                      [disabled]="ocupado() !== null"
+                      (click)="reexecutar(f, c)"
+                    >
+                      <app-icone nome="restaurar" />Coletar de novo
+                    </button>
+                  }
+                </li>
+              } @empty {
+                <li class="vazio">Nenhuma coleta ainda.</li>
+              }
+            } @else {
+              <li class="vazio">Carregando…</li>
+            }
+          </ol>
+        }
+      </article>
+    }
+  </section>
+}
+
+<div class="inferior">
+  <section class="painel revisao" aria-labelledby="titulo-revisao">
+    <div class="painel-titulo">
+      <h2 id="titulo-revisao">Para revisar</h2>
+      <mat-button-toggle-group
+        class="segmentado"
+        [value]="aba()"
+        (change)="mudarAba($event.value)"
+        aria-label="Tipo de item"
+        hideSingleSelectionIndicator
+      >
+        <mat-button-toggle value="CONFLITOS">Conflitos · {{ totalConflitos() }}</mat-button-toggle>
+        <mat-button-toggle value="TABELA">Tabela · {{ totalDivergencias() }}</mat-button-toggle>
+        <mat-button-toggle value="NOMES">Nomes · {{ totalNomes() }}</mat-button-toggle>
+      </mat-button-toggle-group>
+    </div>
+
+    @if (aba() === 'CONFLITOS') {
+      <ul class="itens">
+        @for (c of conflitos(); track c.id) {
+          <li class="conflito" [attr.aria-busy]="ocupado() === c.id">
+            <div class="o-que">
+              <strong>{{ c.dado }}</strong>
+              <small>{{ c.partida ?? 'Partida' }} · {{ quando(c.ocorridoEm) }}</small>
+            </div>
+            <div class="valores">
+              <span class="rotulo">Qual está certo?</span>
+              @for (v of c.valores; track v.fonte) {
+                <button
+                  type="button"
+                  class="valor"
+                  [disabled]="ocupado() !== null"
+                  (click)="resolver(c, v.fonte)"
+                  [attr.aria-label]="'Vale o valor de ' + v.fonte + ': ' + v.valor"
+                >
+                  <span>{{ v.fonte }}</span>
+                  <strong>{{ v.valor }}</strong>
+                </button>
+              }
+            </div>
+          </li>
+        } @empty {
+          <li class="vazio">Nenhum conflito entre fontes.</li>
+        }
+      </ul>
+    } @else if (aba() === 'TABELA') {
+      <ul class="itens">
+        @for (d of divergencias(); track d.id) {
+          <li class="divergencia">
+            <div class="o-que">
+              <strong>Classificação de {{ d.competicao }}</strong>
+              <small
+                >Calculada × oficial ({{ d.fonte }}) · {{ quando(d.detectadaEm) }} ·
+                {{ d.diferencas.length }} {{ plural(d.diferencas.length, 'time', 'times') }}</small
+              >
+            </div>
+            <table class="diferencas" aria-label="Times com posição ou pontos diferentes">
+              <thead>
+                <tr>
+                  <th scope="col">Time</th>
+                  <th scope="col">Calculada</th>
+                  <th scope="col">Oficial</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (x of d.diferencas; track x.timeId) {
+                  <tr>
+                    <th scope="row">{{ x.time }}</th>
+                    <td>{{ lado(x.posicaoCalculada, x.pontosCalculados, x.jogosCalculados) }}</td>
+                    <td class="oficial">
+                      {{ lado(x.posicaoOficial, x.pontosOficiais, x.jogosOficiais) }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </li>
+        } @empty {
+          <li class="vazio">A tabela calculada bate com a classificação oficial.</li>
+        }
+      </ul>
+      @if (totalDivergencias() > 0) {
+        <p class="dica">
+          Diferença de jogos costuma ser resultado que ainda não entrou ou nome à espera de revisão.
+        </p>
+      }
+    } @else {
+      <ul class="itens">
+        @for (n of nomes(); track n.id) {
+          <li class="nome">
+            <div class="o-que">
+              <strong>{{ n.nomeNaFonte ?? n.idExterno }}</strong>
+              <small>{{ n.fonte }} · {{ n.sugestoes.length }} sugestão(ões)</small>
+            </div>
+          </li>
+        } @empty {
+          <li class="vazio">Todos os nomes das fontes estão reconhecidos.</li>
+        }
+      </ul>
+      @if (totalNomes() > 0) {
+        <a mat-button class="ir" routerLink="/importacao"
+          ><app-icone nome="ligacao" />Revisar {{ totalNomes() }} nome(s)</a
+        >
+      }
+    }
+  </section>
+
+  <section class="painel historico" aria-labelledby="titulo-historico">
+    <div class="painel-titulo"><h2 id="titulo-historico">Histórico</h2></div>
+    <ol class="acoes">
+      @for (a of historico(); track a.id) {
+        <li>
+          <span class="tipo">{{ rotuloAcao[a.tipo] }}</span>
+          <span class="descricao">{{ a.descricao }}</span>
+          <small>{{ a.usuario }} · {{ quando(a.feitaEm) }}</small>
+        </li>
+      } @empty {
+        <li class="vazio">Nenhuma ação ainda.</li>
+      }
+    </ol>
+  </section>
+</div>

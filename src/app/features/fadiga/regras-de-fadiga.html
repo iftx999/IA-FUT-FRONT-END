@@ -1,0 +1,195 @@
+<a class="voltar" routerLink="/carga"><app-icone nome="voltar" />Carga e minutos</a>
+
+<header class="pagina-topo">
+  <div>
+    <h1>Regras de fadiga</h1>
+    <p class="subtitulo">Como o nível de fadiga de cada atleta é calculado</p>
+  </div>
+</header>
+
+@if (erroDeCarga()) {
+  <p class="painel painel-corpo" role="alert">
+    Não foi possível carregar as regras. Recarregue a página.
+  </p>
+}
+
+@if (config(); as c) {
+  @if (c.sugeridas) {
+    <p class="faixa sugerida" role="status">
+      <app-icone nome="alerta" />
+      <span>
+        <strong>Regras sugeridas, ainda não revisadas pela preparação física.</strong>
+        Os limites abaixo são um ponto de partida. Ajuste com a preparação física e salve para
+        adotar.
+      </span>
+    </p>
+  } @else if (c.atualizadaEm) {
+    <p class="faixa salva" role="status">
+      <app-icone nome="confirmar" />
+      <span>
+        Regras do clube, salvas por {{ c.atualizadaPor ?? '—' }} em
+        {{ c.atualizadaEm.slice(8, 10) }}/{{ c.atualizadaEm.slice(5, 7) }}/{{
+          c.atualizadaEm.slice(0, 4)
+        }}.
+      </span>
+    </p>
+  }
+}
+
+<div class="grade">
+  <section class="painel" aria-labelledby="titulo-regras">
+    <div class="painel-titulo">
+      <h2 id="titulo-regras">Regras</h2>
+      <span class="nota">{{ regras.length }} de {{ maximoDeRegras }}</span>
+    </div>
+
+    <ol class="regras">
+      @for (g of regras.controls; track g; let i = $index) {
+        <li [formGroup]="g" [class.inativa]="!g.controls.ativa.value">
+          <div class="cabeca-regra">
+            <mat-slide-toggle formControlName="ativa" [aria-label]="'Regra ' + (i + 1) + ' ativa'">
+              {{ g.controls.ativa.value ? 'Ativa' : 'Inativa' }}
+            </mat-slide-toggle>
+            <p class="frase">{{ frases()[i] }}</p>
+            @if (podeEditar) {
+              <button
+                mat-icon-button
+                type="button"
+                [attr.aria-label]="'Tirar regra ' + (i + 1)"
+                (click)="tirar(i)"
+              >
+                <app-icone nome="lixeira" />
+              </button>
+            }
+          </div>
+          <div class="campos">
+            <mat-form-field class="tipo">
+              <mat-label>Fator</mat-label>
+              <mat-select formControlName="tipo" (selectionChange)="mudouTipo(i)">
+                @for (t of ordemDosTipos; track t) {
+                  <mat-option [value]="t">{{ tipos[t].rotulo }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            @if (tipos[g.controls.tipo.value].usaJanela) {
+              <mat-form-field class="numero">
+                <mat-label>Janela</mat-label>
+                <input
+                  matInput
+                  type="number"
+                  min="1"
+                  [max]="janelaMaxima"
+                  formControlName="janelaDias"
+                />
+                <span matTextSuffix>dias</span>
+                @if (g.errors?.['janela']) {
+                  <mat-error>1 a {{ janelaMaxima }}.</mat-error>
+                }
+              </mat-form-field>
+            } @else {
+              <span class="sem-janela" aria-hidden="true"></span>
+            }
+            <mat-form-field
+              class="numero"
+              [class.mat-form-field-invalid]="g.errors?.['limite'] && g.touched"
+            >
+              <mat-label>{{
+                g.controls.tipo.value === 'INTERVALO_CURTO' ? 'Mínimo' : 'Limite'
+              }}</mat-label>
+              <input matInput type="number" min="0" formControlName="limite" />
+              @if (tipos[g.controls.tipo.value].unidade) {
+                <span matTextSuffix>{{ tipos[g.controls.tipo.value].unidade }}</span>
+              }
+            </mat-form-field>
+            <mat-button-toggle-group
+              class="segmentado"
+              formControlName="nivel"
+              [attr.aria-label]="'Nível da regra ' + (i + 1)"
+              hideSingleSelectionIndicator
+            >
+              <mat-button-toggle value="MEDIA">Média</mat-button-toggle>
+              <mat-button-toggle value="ALTA">Alta</mat-button-toggle>
+            </mat-button-toggle-group>
+          </div>
+          @if (g.errors?.['limite'] && g.touched) {
+            <p class="erro-regra" role="alert">{{ erroDoLimite(i) }}</p>
+          }
+        </li>
+      } @empty {
+        <li class="vazio">Nenhuma regra: a fadiga de todos fica “não calculada”.</li>
+      }
+    </ol>
+
+    @if (podeEditar) {
+      @if (erro(); as e) {
+        <p class="erro" role="alert">{{ e }}</p>
+      }
+      <div class="acoes">
+        <button
+          mat-button
+          type="button"
+          [disabled]="regras.length >= maximoDeRegras"
+          (click)="adicionar()"
+        >
+          <app-icone nome="mais" />Adicionar regra
+        </button>
+        <button mat-button type="button" (click)="restaurarSugestao()">
+          <app-icone nome="restaurar" />Restaurar sugestão
+        </button>
+        <span class="espaco"></span>
+        @if (regras.dirty) {
+          <button mat-button type="button" (click)="desfazer()">Desfazer</button>
+        }
+        <button
+          mat-flat-button
+          type="button"
+          [disabled]="salvando() || (regras.pristine && !config()?.sugeridas)"
+          (click)="salvar()"
+        >
+          {{ config()?.sugeridas && regras.pristine ? 'Adotar estas regras' : 'Salvar regras' }}
+        </button>
+      </div>
+    }
+  </section>
+
+  <aside class="lateral">
+    <section class="painel" aria-labelledby="titulo-hoje">
+      <div class="painel-titulo"><h2 id="titulo-hoje">Elenco hoje</h2></div>
+      <div class="painel-corpo">
+        @if (contagem(); as c) {
+          <ul class="contagem">
+            @for (n of niveis; track n) {
+              <li>
+                <span class="amostra" [class]="classeDoNivel(n)"></span>
+                <span class="rotulo">{{ rotuloDoNivel[n] }}</span>
+                <strong>{{ c[n] }}</strong>
+              </li>
+            }
+          </ul>
+          <p class="nota">Pelas regras salvas. Salve para ver o efeito de uma mudança.</p>
+        } @else {
+          <p class="nota">Carregando…</p>
+        }
+      </div>
+    </section>
+
+    <section class="painel" aria-labelledby="titulo-como">
+      <div class="painel-titulo"><h2 id="titulo-como">Como funciona</h2></div>
+      <ul class="painel-corpo como">
+        <li>
+          Cada regra ativa compara um fator do atleta com o limite, na janela até a data avaliada.
+        </li>
+        <li>
+          Vale o <strong>maior nível</strong> entre as regras que disparam, e cada uma vira um
+          motivo.
+        </li>
+        <li>Nenhuma disparou: fadiga <strong>baixa</strong>.</li>
+        <li>
+          Fica <strong>não calculada</strong> quando o atleta não tem treino nem jogo no período,
+          quando falta escalação em partida encerrada ou quando o clube não lançou carga na janela.
+        </li>
+        <li>Jogos contam só partidas encerradas com escalação salva (veja Minutos jogados).</li>
+      </ul>
+    </section>
+  </aside>
+</div>

@@ -1,0 +1,180 @@
+<header class="pagina-topo">
+  <div>
+    <h1>Carga e minutos</h1>
+    <p class="subtitulo">Treinos lançados e minutos jogados por atleta</p>
+  </div>
+  <div class="controles">
+    <mat-button-toggle-group
+      class="segmentado"
+      [value]="dias()"
+      (change)="mudarPeriodo($event.value)"
+      aria-label="Período"
+      hideSingleSelectionIndicator
+    >
+      @for (p of periodos; track p) {
+        <mat-button-toggle [value]="p">{{ p }} dias</mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+    <a mat-button routerLink="/carga/fadiga"><app-icone nome="carga" />Regras de fadiga</a>
+    @if (podeEditar) {
+      <button mat-stroked-button type="button" (click)="abrir('importar')">
+        <app-icone nome="enviar" />Importar planilha
+      </button>
+      <button mat-flat-button type="button" (click)="abrir('lancar')">
+        <app-icone nome="mais" />Lançar treino
+      </button>
+    }
+  </div>
+</header>
+
+@if (erro()) {
+  <p class="painel painel-corpo" role="alert">
+    Não foi possível carregar a carga. Recarregue a página.
+  </p>
+}
+
+@if (podeEditar && painel() === 'lancar' && resumo()) {
+  <app-lancamento-de-treino
+    class="painel-acao"
+    [atletas]="porNome()"
+    (salvo)="carregar()"
+    (fechar)="painel.set(null)"
+  />
+}
+@if (podeEditar && painel() === 'importar') {
+  <app-importacao-de-planilha
+    class="painel-acao"
+    [exemploAtleta]="porNome()[0]?.nome ?? 'Nome do Atleta'"
+    (importado)="carregar()"
+    (fechar)="painel.set(null)"
+  />
+}
+
+<section class="resumo" aria-label="Resumo do período">
+  <div class="painel kpi">
+    <span>Carga do grupo</span>
+    <strong>{{ totais() ? numero(totais()!.carga) : '–' }}</strong>
+  </div>
+  <div class="painel kpi">
+    <span>Sessões lançadas</span>
+    <strong>{{ totais()?.sessoes ?? '–' }}</strong>
+  </div>
+  <div class="painel kpi">
+    <span>Minutos jogados</span>
+    <strong>{{ totais() ? numero(totais()!.minutosJogados) : '–' }}</strong>
+  </div>
+  <div class="painel kpi">
+    <span>Sem treino lançado</span>
+    <strong>{{ totais()?.semTreino ?? '–' }}</strong>
+  </div>
+</section>
+
+<section class="painel" aria-labelledby="titulo-atletas">
+  <div class="painel-titulo">
+    <h2 id="titulo-atletas">Atletas</h2>
+    <span class="nota">Jogos: só partidas encerradas com escalação salva</span>
+  </div>
+  @if (resumo(); as lista) {
+    <div class="tabela" role="table" aria-label="Carga e minutos por atleta">
+      <div class="linha cabeca" role="row">
+        <button
+          type="button"
+          role="columnheader"
+          [attr.aria-sort]="ariaOrdem('nome')"
+          (click)="ordenar('nome')"
+        >
+          Atleta
+        </button>
+        <span role="columnheader" class="num">Sessões</span>
+        <button
+          type="button"
+          role="columnheader"
+          [attr.aria-sort]="ariaOrdem('cargaTotal')"
+          (click)="ordenar('cargaTotal')"
+        >
+          Carga
+        </button>
+        <button
+          type="button"
+          role="columnheader"
+          class="num"
+          [attr.aria-sort]="ariaOrdem('minutosJogados')"
+          (click)="ordenar('minutosJogados')"
+        >
+          Min. jogados
+        </button>
+        <button
+          type="button"
+          role="columnheader"
+          class="num"
+          [attr.aria-sort]="ariaOrdem('jogosEmSequencia')"
+          (click)="ordenar('jogosEmSequencia')"
+        >
+          Em sequência
+        </button>
+        <button
+          type="button"
+          role="columnheader"
+          [attr.aria-sort]="ariaOrdem('ultimoJogo')"
+          (click)="ordenar('ultimoJogo')"
+        >
+          Último jogo
+        </button>
+        <span role="columnheader" class="num">Menor intervalo</span>
+      </div>
+      @for (r of linhas(); track r.atletaId) {
+        <div class="linha" role="row">
+          <span class="quem" role="cell">
+            <span class="camisa" [attr.title]="rotuloPosicao(r.posicao)">{{
+              siglaPosicao(r.posicao)
+            }}</span>
+            @if (podeEditar) {
+              <a [routerLink]="['/carga/atletas', r.atletaId]">{{ r.nome }}</a>
+            } @else {
+              <span class="nome">{{ r.nome }}</span>
+            }
+            @if (fadiga()?.porAtleta?.get(r.atletaId); as f) {
+              @if (f.nivel === 'ALTA' || f.nivel === 'MEDIA') {
+                <span
+                  class="selo-fadiga"
+                  [class]="classeDoNivel(f.nivel)"
+                  [attr.title]="textoDaFadiga(f)"
+                  [attr.aria-label]="textoDaFadiga(f)"
+                  >Fadiga {{ rotuloDoNivel[f.nivel] }}</span
+                >
+              }
+            }
+          </span>
+          <span class="num" role="cell" data-rotulo="Sessões">
+            {{ r.sessoes }}
+            @if (r.minutosDeTreino > 0) {
+              <small>{{ r.minutosDeTreino }} min</small>
+            }
+          </span>
+          <span class="carga" role="cell" data-rotulo="Carga">
+            <span class="trilho" aria-hidden="true"><i [style.width.%]="largura(r)"></i></span>
+            <strong>{{ numero(r.cargaTotal) }}</strong>
+          </span>
+          <span class="num" role="cell" data-rotulo="Min. jogados">
+            {{ r.minutosJogados }}
+            <small>{{ r.jogos }} {{ r.jogos === 1 ? 'jogo' : 'jogos' }}</small>
+          </span>
+          <span class="num" role="cell" data-rotulo="Em sequência">{{ r.jogosEmSequencia }}</span>
+          <span role="cell" data-rotulo="Último jogo">{{
+            haQuantosDias(r.diasDesdeUltimoJogo)
+          }}</span>
+          <span class="num" role="cell" data-rotulo="Menor intervalo">
+            {{ r.menorIntervaloDias === null ? '–' : r.menorIntervaloDias + ' d' }}
+          </span>
+        </div>
+      } @empty {
+        <p class="vazio">
+          <app-icone nome="elenco" />
+          Nenhum atleta ativo no elenco.
+        </p>
+      }
+    </div>
+  } @else {
+    <p class="carregando painel-corpo">Carregando…</p>
+  }
+</section>

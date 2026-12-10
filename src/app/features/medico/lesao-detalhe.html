@@ -1,0 +1,191 @@
+<a routerLink="/departamento-medico" class="voltar"
+  ><app-icone nome="voltar" />Departamento médico</a
+>
+
+@if (naoEncontrada()) {
+  <section class="painel painel-corpo">
+    <h1>Lesão não encontrada</h1>
+    <p class="subtitulo">Ela pode ter sido removida ou o link está errado.</p>
+  </section>
+} @else if (lesao(); as l) {
+  <header class="painel ficha" [class]="situacoes[l.situacao].grupo">
+    <span class="camisa grande">{{ siglaPosicao(l.atleta.posicao) }}</span>
+    <div class="ficha-texto">
+      <div class="ficha-nome">
+        <h1>{{ l.atleta.nome }}</h1>
+        <span class="selo {{ situacoes[l.situacao].grupo }}">{{
+          situacoes[l.situacao].rotulo
+        }}</span>
+      </div>
+      <p class="diagnostico">{{ l.tipo }}</p>
+      <dl class="marcos">
+        <div>
+          <dt>Lesão</dt>
+          <dd>{{ dataBr(l.data) }} · {{ tempoDesde(l.data) }}</dd>
+        </div>
+        @if (l.situacao === 'LIBERADA') {
+          <div>
+            <dt>Alta</dt>
+            <dd>{{ l.liberadaEm ? dataBr(l.liberadaEm) : '–' }}</dd>
+          </div>
+        } @else {
+          <div>
+            <dt>Previsão de retorno</dt>
+            <dd>{{ rotuloPrevisao(l.previsaoRetorno) }}</dd>
+          </div>
+        }
+        <div>
+          <dt>Tratamentos</dt>
+          <dd>{{ l.tratamentos.length }}</dd>
+        </div>
+      </dl>
+    </div>
+    @if (acoes().length > 0) {
+      <div class="acoes-situacao">
+        @for (a of acoes(); track a.para) {
+          @if (a.para === 'LIBERADA') {
+            <button
+              mat-flat-button
+              type="button"
+              [disabled]="salvando()"
+              (click)="mudarPara(a.para)"
+            >
+              {{ a.rotulo }}
+            </button>
+          } @else {
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="salvando()"
+              (click)="mudarPara(a.para)"
+            >
+              {{ a.rotulo }}
+            </button>
+          }
+        }
+      </div>
+    } @else {
+      <p class="final">Alta registrada. Recaída é uma lesão nova.</p>
+    }
+  </header>
+
+  <div class="grade">
+    <section class="painel" aria-labelledby="titulo-tratamentos">
+      <div class="painel-titulo">
+        <h2 id="titulo-tratamentos">Tratamentos</h2>
+      </div>
+      <ol class="tratamentos">
+        @for (t of l.tratamentos; track t.id) {
+          <li [class.andamento]="!t.fim">
+            <span class="marcador" aria-hidden="true"></span>
+            <div class="tratamento-texto">
+              <strong>{{ t.protocolo }}</strong>
+              <span>
+                {{ t.responsavel }} · {{ dataBr(t.inicio) }}
+                @if (t.fim) {
+                  até {{ dataBr(t.fim) }}
+                } @else {
+                  · em andamento
+                }
+              </span>
+            </div>
+            @if (!t.fim) {
+              <button mat-button type="button" [disabled]="salvando()" (click)="encerrar(t)">
+                Encerrar hoje
+              </button>
+            }
+          </li>
+        } @empty {
+          <li class="vazio">Nenhum tratamento registrado.</li>
+        }
+      </ol>
+
+      <form
+        class="novo-tratamento formulario-grade"
+        [formGroup]="tratamento"
+        (ngSubmit)="registrarTratamento()"
+        novalidate
+      >
+        <h3>Novo tratamento</h3>
+        <mat-form-field>
+          <mat-label>Protocolo</mat-label>
+          <textarea
+            matInput
+            formControlName="protocolo"
+            maxlength="500"
+            rows="2"
+            placeholder="Ex.: Fisioterapia diária e fortalecimento"
+          ></textarea>
+          @if (tratamento.controls.protocolo.invalid) {
+            <mat-error>Descreva o protocolo (até 500 caracteres).</mat-error>
+          }
+        </mat-form-field>
+        <div class="tres">
+          <mat-form-field>
+            <mat-label>Responsável</mat-label>
+            <input matInput formControlName="responsavel" maxlength="120" autocomplete="off" />
+            @if (tratamento.controls.responsavel.invalid) {
+              <mat-error>Informe quem conduz.</mat-error>
+            }
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Início</mat-label>
+            <input matInput type="date" formControlName="inicio" [min]="l.data" />
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Fim</mat-label>
+            <input
+              matInput
+              type="date"
+              formControlName="fim"
+              [min]="tratamento.controls.inicio.value"
+            />
+            <mat-hint>Opcional</mat-hint>
+          </mat-form-field>
+        </div>
+        <div class="acoes">
+          <button mat-flat-button type="submit" [disabled]="salvando()">
+            <app-icone nome="mais" />Registrar tratamento
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="painel" aria-labelledby="titulo-dados">
+      <div class="painel-titulo"><h2 id="titulo-dados">Dados da lesão</h2></div>
+      <form
+        class="painel-corpo formulario-grade"
+        [formGroup]="dados"
+        (ngSubmit)="salvarDados()"
+        novalidate
+      >
+        <mat-form-field>
+          <mat-label>Tipo de lesão</mat-label>
+          <input matInput formControlName="tipo" maxlength="120" autocomplete="off" />
+          @if (dados.controls.tipo.invalid) {
+            <mat-error>Descreva a lesão (até 120 caracteres).</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Data da lesão</mat-label>
+          <input matInput type="date" formControlName="data" [max]="hoje" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Previsão de retorno</mat-label>
+          <input
+            matInput
+            type="date"
+            formControlName="previsaoRetorno"
+            [min]="dados.controls.data.value"
+          />
+          <mat-hint>Os demais perfis veem só esta data e o status.</mat-hint>
+        </mat-form-field>
+        <div class="acoes">
+          <button mat-flat-button type="submit" [disabled]="salvando() || dados.pristine">
+            Salvar alterações
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+}

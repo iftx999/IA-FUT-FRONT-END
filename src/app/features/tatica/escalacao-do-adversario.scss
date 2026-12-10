@@ -1,0 +1,391 @@
+:host {
+  display: block;
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.lateral {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.painel-titulo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.meta {
+  font-size: 0.8125rem;
+  color: var(--gf-tinta-suave);
+}
+
+.formacao {
+  font-family: var(--gf-fonte-titulo);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.aviso-geral {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+
+  p {
+    margin: 0;
+  }
+}
+
+.campo-corpo {
+  display: grid;
+  gap: 0.875rem;
+}
+
+.base,
+.nota {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--gf-tinta-suave);
+}
+
+.nota {
+  font-size: 0.75rem;
+}
+
+app-gramado {
+  width: 100%;
+  max-width: 30rem;
+  margin: 0 auto;
+}
+
+.sem-dado-no-campo {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  gap: 0.5rem;
+  place-content: center;
+  padding: 2rem;
+  color: #fff;
+  text-align: center;
+  background: rgb(0 0 0 / 35%);
+
+  strong {
+    font-family: var(--gf-fonte-titulo);
+    font-size: 2rem;
+    line-height: 1;
+  }
+}
+
+// Jogador do adversário: disco claro, para não confundir com o do próprio time. Sem anel de fadiga.
+.lugar {
+  position: absolute;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  align-items: center;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 12px;
+  transform: translate(-50%, -50%);
+
+  &.aberto,
+  &:focus-visible {
+    z-index: 1;
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+  }
+}
+
+.disco {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--tamanho-jogador);
+  height: var(--tamanho-jogador);
+  font-family: var(--gf-fonte-titulo);
+  font-size: calc(var(--tamanho-jogador) * 0.36);
+  font-weight: 700;
+  color: #0b2a22;
+  background: #f2f5f3;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 30%);
+
+  &.vago {
+    color: rgb(255 255 255 / 85%);
+    background: rgb(255 255 255 / 10%);
+    border: 2px dashed rgb(255 255 255 / 60%);
+    box-shadow: none;
+  }
+}
+
+.amarelos {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  display: grid;
+  place-items: center;
+  width: calc(var(--tamanho-jogador) * 0.34);
+  height: calc(var(--tamanho-jogador) * 0.44);
+  font-size: calc(var(--tamanho-jogador) * 0.28);
+  color: #1d1300;
+  background: var(--cartao-amarelo);
+  border: 1.5px solid #fff;
+  border-radius: 3px;
+  transform: rotate(10deg);
+}
+
+.marca {
+  position: absolute;
+  bottom: -5px;
+  left: -6px;
+  display: grid;
+  place-items: center;
+  width: calc(var(--tamanho-jogador) * 0.42);
+  height: calc(var(--tamanho-jogador) * 0.42);
+  color: #fff;
+  background: var(--status-critico);
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+
+  &.atencao {
+    color: #1d1300;
+    background: #f0b429;
+  }
+
+  app-icone {
+    width: 60%;
+    height: 60%;
+  }
+}
+
+// O selo vai na placa do nome: cor e ícone, não só cor.
+.nome {
+  display: inline-flex;
+  gap: 0.2rem;
+  align-items: center;
+  max-width: calc(var(--tamanho-jogador) * 2.1);
+  padding: 0.0625rem 0.375rem;
+  font-size: max(0.625rem, calc(var(--tamanho-jogador) * 0.24));
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  border-radius: 4px;
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  app-icone {
+    flex: none;
+    width: 0.75em;
+    height: 0.75em;
+  }
+
+  &.vago {
+    color: #fff;
+    background: rgb(0 0 0 / 45%);
+  }
+}
+
+.bom {
+  color: var(--status-bom);
+  background: var(--status-bom-fundo);
+}
+
+.neutro {
+  color: var(--status-neutro);
+  background: var(--status-neutro-fundo);
+}
+
+.atencao {
+  color: var(--status-atencao);
+  background: var(--status-atencao-fundo);
+}
+
+.critico {
+  color: var(--status-critico);
+  background: var(--status-critico-fundo);
+}
+
+.cartao {
+  display: grid;
+  gap: 0.625rem;
+  padding: 0.875rem 1rem;
+  background: var(--gf-superficie-suave);
+  border: 1px solid var(--gf-borda);
+  border-radius: 0.75rem;
+
+  p {
+    margin: 0;
+    font-size: 0.875rem;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 0.625rem 1rem;
+    margin: 0;
+  }
+
+  dt {
+    font-size: 0.75rem;
+    color: var(--gf-tinta-suave);
+  }
+
+  dd {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+
+    small {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: var(--gf-tinta-suave);
+    }
+  }
+}
+
+.cartao-topo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.legenda {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  font-size: 0.75rem;
+  color: var(--gf-tinta-suave);
+  list-style: none;
+
+  li {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+  }
+}
+
+.amostra {
+  flex: none;
+  width: 0.75rem;
+  height: 0.625rem;
+  border: 1px solid currentcolor;
+  border-radius: 3px;
+}
+
+.lista {
+  margin: 0;
+  padding: 0.375rem 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.4375rem 1.5rem;
+  }
+
+  &.fora li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .vazio {
+    display: block;
+  }
+}
+
+.quem {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 0.5rem;
+  align-items: center;
+
+  small {
+    flex-basis: 100%;
+    font-size: 0.75rem;
+    color: var(--gf-tinta-suave);
+  }
+}
+
+.nome-inteiro {
+  font-weight: 600;
+}
+
+.status {
+  padding: 0.0625rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 999px;
+}
+
+.vazio {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--gf-tinta-suave);
+}
+
+.fichas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.chip {
+  display: inline-block;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--status-neutro);
+  background: var(--status-neutro-fundo);
+  border-radius: 999px;
+
+  em {
+    font-style: normal;
+    color: var(--status-atencao);
+  }
+
+  &.entrou {
+    color: var(--status-bom);
+    background: var(--status-bom-fundo);
+  }
+}
+
+.mudancas {
+  display: grid;
+  gap: 1rem;
+
+  h3 {
+    margin: 0 0 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--gf-tinta-suave);
+  }
+
+  .chip {
+    margin: 0 0.375rem 0.375rem 0;
+  }
+}
+
+@media (max-width: 960px) {
+  .grade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

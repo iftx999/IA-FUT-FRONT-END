@@ -1,0 +1,126 @@
+<header class="pagina-topo">
+  <div>
+    <h1>Revisão de nomes</h1>
+    <p class="subtitulo">
+      Nomes que as fontes de dados usam e o sistema não reconheceu com certeza
+    </p>
+  </div>
+</header>
+
+<section class="painel" aria-labelledby="titulo-fila">
+  <div class="painel-titulo">
+    <h2 id="titulo-fila">Aguardando revisão</h2>
+    @if (pendentes() !== null) {
+      <span class="contador" aria-live="polite">{{ total() }}</span>
+    }
+  </div>
+
+  @if (falha(); as f) {
+    <p class="falha" role="alert">{{ f }}</p>
+  }
+
+  @if (erro()) {
+    <p class="vazio" role="alert">Não foi possível carregar a fila de revisão.</p>
+  } @else if (pendentes() === null) {
+    <p class="vazio">Carregando…</p>
+  } @else {
+    <ul class="fila">
+      @for (item of pendentes(); track item.id) {
+        <li [attr.aria-busy]="ocupado() === item.id">
+          <div class="origem">
+            <span class="tipo">{{ rotuloTipo[item.tipo] }}</span>
+            <strong class="nome">{{ item.nomeNaFonte ?? item.idExterno }}</strong>
+            <small>{{ item.fonte }} · código {{ item.idExterno }}</small>
+          </div>
+
+          <div class="escolha">
+            @if (item.sugestoes.length > 0) {
+              <span class="rotulo">É o mesmo que</span>
+              <div class="sugestoes">
+                @for (s of item.sugestoes; track s.id) {
+                  <button
+                    type="button"
+                    class="sugestao"
+                    [disabled]="ocupado() !== null"
+                    (click)="ligar(item, s)"
+                    [attr.aria-label]="'Ligar ' + (item.nomeNaFonte ?? '') + ' a ' + s.nome"
+                  >
+                    <app-icone nome="confirmar" />{{ s.nome }}
+                  </button>
+                }
+              </div>
+            } @else {
+              <span class="rotulo">Nenhum nome parecido no sistema</span>
+            }
+          </div>
+
+          <div class="acoes">
+            <button
+              mat-button
+              type="button"
+              [disabled]="ocupado() !== null"
+              (click)="procurarOutro(item)"
+              [attr.aria-expanded]="buscando()?.id === item.id"
+            >
+              <app-icone nome="busca" />Procurar
+            </button>
+            <button
+              mat-button
+              type="button"
+              class="ignorar"
+              [disabled]="ocupado() !== null"
+              (click)="ignorar(item)"
+            >
+              Ignorar
+            </button>
+          </div>
+
+          @if (buscando()?.id === item.id) {
+            <div class="busca">
+              <label>
+                <span>Buscar {{ rotuloTipo[item.tipo].toLowerCase() }} no sistema</span>
+                <input type="search" [formControl]="busca" autocomplete="off" />
+              </label>
+              <div class="sugestoes">
+                @for (o of opcoes(); track o.id) {
+                  <button
+                    type="button"
+                    class="sugestao"
+                    [disabled]="ocupado() !== null"
+                    (click)="ligar(item, o)"
+                  >
+                    {{ o.nome }}
+                  </button>
+                } @empty {
+                  <small class="rotulo">Nada encontrado com esse trecho.</small>
+                }
+              </div>
+            </div>
+          }
+        </li>
+      } @empty {
+        <li class="vazio">Nada para revisar: todos os nomes das fontes estão reconhecidos.</li>
+      }
+    </ul>
+  }
+</section>
+
+<section class="painel" aria-labelledby="titulo-importacoes">
+  <div class="painel-titulo">
+    <h2 id="titulo-importacoes">Importações recentes</h2>
+  </div>
+  <ul class="importacoes">
+    @for (i of importacoes(); track i.coletaId) {
+      <li [class]="i.situacao">
+        <span class="situacao">{{ rotuloSituacao[i.situacao] }}</span>
+        <span class="detalhe">
+          <strong>{{ i.fonte }}</strong>
+          <span>{{ resumo(i) }}</span>
+        </span>
+        <small>{{ quando(i.processadaEm) }}</small>
+      </li>
+    } @empty {
+      <li class="vazio">Nenhuma coleta importada ainda.</li>
+    }
+  </ul>
+</section>

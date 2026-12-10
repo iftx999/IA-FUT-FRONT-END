@@ -1,0 +1,214 @@
+<a class="voltar nao-imprime" [routerLink]="['/calendario/partidas', id()]"
+  ><app-icone nome="voltar" />Partida</a
+>
+
+@if (erro(); as mensagem) {
+  <p class="erro" role="alert"><app-icone nome="alerta" />{{ mensagem }}</p>
+} @else {
+  <header class="cabeca">
+    <div class="titulo">
+      <p class="sobretitulo">Relatório do adversário</p>
+      <h1>{{ relatorio()?.adversarioNome ?? 'Adversário' }}</h1>
+      @if (partida(); as p) {
+        <p class="subtitulo">
+          {{ p.mandante.nome }} × {{ p.visitante.nome }} · {{ p.competicao.nome }} ·
+          {{ rotuloRodada(p.rodada) }} · {{ dataPorExtenso(p.dataHora) }}
+        </p>
+      }
+    </div>
+    @if (relatorio()) {
+      <div class="acoes nao-imprime">
+        @if (versoes().length > 1) {
+          <mat-form-field class="versao" subscriptSizing="dynamic">
+            <mat-label>Versão</mat-label>
+            <mat-select
+              [value]="relatorio()?.id"
+              (selectionChange)="escolherVersao($event.value)"
+              aria-label="Versão do relatório"
+            >
+              @for (v of versoes(); track v.id) {
+                <mat-option [value]="v.id">
+                  Versão {{ v.versao }} · {{ dataPorExtenso(v.geradoEm) }}
+                </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
+        <button mat-stroked-button type="button" (click)="exportar()">
+          <app-icone nome="arquivar" />
+          Exportar PDF
+        </button>
+        @if (podeGerar) {
+          <button mat-flat-button type="button" (click)="gerar()" [disabled]="gerando()">
+            <app-icone nome="restaurar" />
+            {{ gerando() ? 'Gerando…' : 'Gerar nova versão' }}
+          </button>
+        }
+      </div>
+    }
+  </header>
+
+  @if (!carregando() && versoes().length === 0) {
+    <section class="painel vazio">
+      <app-icone nome="tabela" />
+      <h2>Nenhum relatório para esta partida ainda</h2>
+      <p>
+        Depois de cada jogo do clube, o sistema prepara sozinho o relatório do próximo adversário e
+        avisa a comissão. Cada afirmação vem com o selo de confiança e a fonte.
+      </p>
+      @if (podeGerar) {
+        <button mat-flat-button type="button" (click)="gerar()" [disabled]="gerando()">
+          {{ gerando() ? 'Gerando…' : 'Gerar relatório agora' }}
+        </button>
+      }
+    </section>
+  }
+
+  @if (relatorio(); as r) {
+    <div class="faixa">
+      <p>
+        <span class="etiqueta">Versão {{ r.versao }}</span>
+        <span
+          >Gerado {{ dataPorExtenso(r.geradoEm) }} · {{ totais().afirmacoes }}
+          {{ totais().afirmacoes === 1 ? 'afirmação' : 'afirmações' }} · {{ totais().semDado }}
+          {{ totais().semDado === 1 ? 'ponto' : 'pontos' }} sem dado</span
+        >
+      </p>
+      <ul class="legenda" aria-label="Selos de confiança">
+        @for (l of legenda; track l.selo) {
+          <li>
+            <span class="ponto" [class]="grupoDoSelo[l.selo]"></span>
+            <strong>{{ l.rotulo }}</strong> {{ l.explicacao }}
+          </li>
+        }
+      </ul>
+      <p class="aviso">
+        Texto redigido pela IA a partir de números calculados pelo sistema e conferido antes de
+        publicar. Toque no selo de cada afirmação para ver de onde ela veio.
+      </p>
+    </div>
+
+    @if (comparacao(); as c) {
+      @if (c.anteriorVersao !== null) {
+        <section class="painel mudancas nao-imprime" aria-labelledby="titulo-mudancas">
+          <div class="painel-titulo">
+            <h2 id="titulo-mudancas">O que mudou desde a versão {{ c.anteriorVersao }}</h2>
+            <mat-button-toggle-group
+              class="segmentado"
+              [value]="comparando()"
+              (change)="alternarComparacao($event.value)"
+              aria-label="Destacar mudanças"
+            >
+              <mat-button-toggle [value]="false">Esconder</mat-button-toggle>
+              <mat-button-toggle [value]="true">
+                Destacar ({{ c.mudancas.length }})
+              </mat-button-toggle>
+            </mat-button-toggle-group>
+          </div>
+          @if (comparando()) {
+            <div class="painel-corpo">
+              @for (g of mudancasAgrupadas(); track g.codigo) {
+                <h3>{{ g.titulo }}</h3>
+                <ul class="lista-mudancas">
+                  @for (m of g.mudancas; track $index) {
+                    <li [class]="m.tipo">
+                      <span class="tipo">{{ rotuloDaMudanca[m.tipo] }}</span>
+                      <span class="texto">
+                        {{ m.texto }}
+                        @if (m.anterior) {
+                          <s class="antes">{{ m.anterior }}</s>
+                        }
+                        @if (m.seloAntes && m.seloAgora && m.seloAntes !== m.seloAgora) {
+                          <small
+                            >{{ rotuloDoSelo[m.seloAntes] }} →
+                            {{ rotuloDoSelo[m.seloAgora] }}</small
+                          >
+                        }
+                      </span>
+                    </li>
+                  }
+                </ul>
+              } @empty {
+                <p class="nada">
+                  Nada mudou nos dados: a nova versão traz as mesmas informações com outra redação.
+                </p>
+              }
+            </div>
+          }
+        </section>
+      }
+    }
+
+    <div class="secoes">
+      @for (s of r.secoes; track s.codigo) {
+        <section
+          class="painel secao"
+          [class.larga]="s.codigo === 'CRUZAMENTO'"
+          [attr.aria-labelledby]="'secao-' + s.codigo"
+        >
+          <div class="painel-titulo">
+            <h2 [id]="'secao-' + s.codigo">{{ s.titulo }}</h2>
+          </div>
+          <div class="painel-corpo">
+            @if (s.codigo === 'CRUZAMENTO' && s.afirmacoes.length > 0) {
+              <app-cruzamento
+                [sugestoes]="sugestoes()"
+                [podeDescartar]="podeDescartar"
+                (descartar)="descartar($event.posicao, $event.motivo)"
+                (restaurar)="restaurar($event)"
+              />
+            } @else if (s.afirmacoes.length > 0) {
+              <ul class="afirmacoes">
+                @for (a of s.afirmacoes; track $index) {
+                  <li [class.destaque]="mudancaDe(a) !== null">
+                    @if (mudancaDe(a); as tipo) {
+                      <span class="marca-mudanca">{{ rotuloDaMudanca[tipo] }}</span>
+                    }
+                    <p>
+                      {{ a.texto }}
+                      @if (numerosDe(a)) {
+                        <sup class="so-impressao">[{{ numerosDe(a) }}]</sup>
+                      }
+                    </p>
+                    <app-selo-da-afirmacao
+                      [selo]="a.selo"
+                      [rotulo]="a.rotuloDoSelo"
+                      [fontes]="fontesDe(a)"
+                    />
+                  </li>
+                }
+              </ul>
+            }
+            @if (s.semDado.length > 0) {
+              <h3 class="rotulo-sem-dado" [id]="'sem-dado-' + s.codigo">Sem dado</h3>
+              <ul class="sem-dado" [attr.aria-labelledby]="'sem-dado-' + s.codigo">
+                @for (t of s.semDado; track t) {
+                  <li [class.destaque]="semDadoNovo(t)">
+                    <app-icone nome="alerta" /><span>{{ t }}</span>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        </section>
+      }
+    </div>
+
+    <section class="painel notas so-impressao" aria-label="Fontes">
+      <div class="painel-titulo"><h2>Fontes</h2></div>
+      <ol class="painel-corpo">
+        @for (f of notas().lista; track f.chave) {
+          <li>
+            <strong>{{ f.titulo }}</strong> — {{ f.detalhe }}
+            @if (f.rotuloDoSelo) {
+              · selo hoje: {{ f.rotuloDoSelo }}
+            }
+            @if (f.url) {
+              <br /><span class="url">{{ f.url }}</span>
+            }
+          </li>
+        }
+      </ol>
+    </section>
+  }
+}

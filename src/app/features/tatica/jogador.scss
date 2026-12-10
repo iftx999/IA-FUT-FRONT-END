@@ -1,0 +1,143 @@
+:host {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  --tamanho: var(--tamanho-jogador, 3.25rem);
+}
+
+.disco {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--tamanho);
+  height: var(--tamanho);
+  color: #fff;
+  background: var(--gf-gramado);
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 30%);
+
+  // Anel de fadiga (T017). Alta é tracejada: o nível não depende só da cor.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border: 1.5px solid var(--fadiga-nao-calculada);
+    border-radius: 50%;
+  }
+
+  &.nivel-baixa::before {
+    border: 2px solid var(--fadiga-baixa);
+  }
+
+  &.nivel-media::before {
+    border: 3px solid var(--fadiga-media);
+  }
+
+  &.nivel-alta::before {
+    border: 3px dashed var(--fadiga-alta);
+  }
+}
+
+.sigla {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: calc(var(--tamanho) * 0.36);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.critico {
+  background: var(--status-critico);
+}
+
+.atencao {
+  color: #1d1300;
+  background: #f0b429;
+}
+
+.neutro {
+  background: var(--status-neutro);
+}
+
+.amarelos {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  display: grid;
+  place-items: center;
+  width: calc(var(--tamanho) * 0.34);
+  height: calc(var(--tamanho) * 0.44);
+  font-size: calc(var(--tamanho) * 0.24);
+  font-weight: 800;
+  color: #1d1300;
+  background: var(--cartao-amarelo);
+  border: 1.5px solid #fff;
+  border-radius: 3px;
+  transform: rotate(10deg);
+
+  &.pendurado {
+    box-shadow: 0 0 0 2px var(--status-atencao);
+  }
+}
+
+.status {
+  position: absolute;
+  bottom: -5px;
+  left: -6px;
+  display: grid;
+  place-items: center;
+  width: calc(var(--tamanho) * 0.42);
+  height: calc(var(--tamanho) * 0.42);
+  color: #fff;
+  background: var(--status-critico);
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+
+  app-icone {
+    width: calc(var(--tamanho) * 0.26);
+    height: calc(var(--tamanho) * 0.26);
+  }
+
+  &.EM_RETORNO {
+    color: #1d1300;
+    background: #f0b429;
+  }
+
+  &.SUSPENSO {
+    background: var(--cartao-vermelho);
+  }
+}
+
+.nome {
+  max-width: calc(var(--tamanho) * 2.3);
+  overflow: hidden;
+  padding: 0.0625rem 0.375rem;
+  font-size: calc(var(--tamanho) * 0.25);
+  font-weight: 600;
+  line-height: 1.3;
+  color: #fff;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: rgb(0 0 0 / 45%);
+  border-radius: 4px;
+}
+
+// Mesmo limite do Gramado: dois campos lado a lado no celular.
+@container (width < 13rem) {
+  :host {
+    gap: 0.125rem;
+  }
+
+  .nome {
+    padding: 0 0.1875rem;
+    font-size: 0.5625rem;
+  }
+
+  .resto {
+    display: none;
+  }
+
+  .disco::before {
+    inset: -3px;
+  }
+}

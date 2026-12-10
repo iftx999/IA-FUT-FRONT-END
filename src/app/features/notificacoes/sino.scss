@@ -1,0 +1,11 @@
+.sino.escuro {
+  color: rgb(255 255 255 / 80%);
+}
+
+.sino.claro {
+  color: var(--gf-tinta);
+}
+
+.sino ::ng-deep .mat-badge-content {
+  font: 700 0.6875rem/1 var(--gf-fonte-texto);
+}

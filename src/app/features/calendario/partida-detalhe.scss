@@ -1,0 +1,194 @@
+.pagina-topo {
+  align-items: center;
+}
+
+.situacao {
+  padding: 0.375rem 0.875rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--status-neutro);
+  background: var(--status-neutro-fundo);
+  border-radius: 999px;
+}
+
+.situacao.EM_ANDAMENTO,
+.situacao.ADIADA {
+  color: var(--status-atencao);
+  background: var(--status-atencao-fundo);
+}
+
+.situacao.ENCERRADA {
+  color: var(--status-bom);
+  background: var(--status-bom-fundo);
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.grade.uma-coluna {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.duas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.erro {
+  margin: -0.5rem 0 0;
+  font-size: 0.875rem;
+  color: var(--status-critico);
+}
+
+.acoes {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.resultado {
+  display: grid;
+  gap: 1.125rem;
+}
+
+mat-button-toggle-group {
+  justify-self: start;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* Placar sobre o gramado, com contadores de gols. */
+.placar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 0.875rem;
+  align-items: center;
+  padding: 1.125rem;
+  color: #fff;
+  background: var(--gf-gramado);
+  border-radius: 0.875rem;
+}
+
+.placar .time {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: center;
+  font-weight: 600;
+  text-align: center;
+}
+
+.gols {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.contador {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+output {
+  display: grid;
+  place-items: center;
+  width: 3.75rem;
+  height: 4.25rem;
+  font-family: var(--gf-fonte-titulo);
+  font-size: 2.75rem;
+  font-weight: 700;
+  background: rgb(255 255 255 / 10%);
+  border-radius: 0.75rem;
+}
+
+.passo {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  font-size: 1rem;
+  color: #fff;
+  cursor: pointer;
+  background: rgb(255 255 255 / 14%);
+  border: 0;
+  border-radius: 50%;
+  transition: background-color 0.12s;
+}
+
+.passo:hover {
+  background: rgb(255 255 255 / 24%);
+}
+
+.versus {
+  font-family: var(--gf-fonte-titulo);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: rgb(255 255 255 / 50%);
+}
+
+.versus.grande {
+  font-size: 2.5rem;
+}
+
+.nota {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--gf-tinta-suave);
+}
+
+@media (max-width: 64rem) {
+  .grade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 36rem) {
+  .duas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .placar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .gols {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+
+  .contador {
+    flex-direction: column-reverse;
+  }
+}
+
+.topo-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.lancamento-manual {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.6rem 0.15rem 0.45rem;
+  border: 1px dashed var(--gf-borda);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--gf-tinta-suave);
+
+  app-icone {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+}

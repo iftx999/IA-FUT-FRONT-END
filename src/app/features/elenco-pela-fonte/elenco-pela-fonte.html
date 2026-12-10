@@ -1,0 +1,210 @@
+<header class="pagina-topo">
+  <div>
+    <a class="voltar" routerLink="/elenco"><app-icone nome="voltar" />Elenco</a>
+    <h1>Elenco pela fonte</h1>
+    @if (elenco(); as e) {
+      <p class="subtitulo">
+        {{ e.equipe }} na API-Football · {{ noElenco() }} de {{ e.atletas.length }} no elenco
+      </p>
+    } @else {
+      <p class="subtitulo">O elenco atual da equipe vinculada, para conferir e adicionar.</p>
+    }
+  </div>
+</header>
+
+@if (vinculado() === false) {
+  <section class="painel painel-corpo sem-vinculo">
+    <app-icone nome="ligacao" />
+    <div>
+      <h2>O clube ainda não está vinculado a uma equipe da fonte</h2>
+      <p>
+        Primeiro escolha a equipe e os campeonatos em “Montar pela fonte”. Depois o elenco dela
+        aparece aqui.
+      </p>
+      @if (podeAdicionar) {
+        <a mat-flat-button routerLink="/clube/fonte">Montar pela fonte</a>
+      }
+    </div>
+  </section>
+}
+
+@if (erro(); as e) {
+  <p class="painel painel-corpo erro" role="alert"><app-icone nome="alerta" />{{ e }}</p>
+}
+
+@if (vinculado()) {
+  <section class="painel">
+    <div class="barra">
+      <form class="temporada" (ngSubmit)="carregar()">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Datas de nascimento de</mat-label>
+          <input
+            matInput
+            type="number"
+            name="temporada"
+            min="1900"
+            max="2100"
+            [ngModel]="temporada()"
+            (ngModelChange)="temporada.set($event)"
+          />
+        </mat-form-field>
+        <button mat-stroked-button type="submit" [disabled]="carregando()">
+          {{ carregando() ? 'Carregando…' : 'Atualizar' }}
+        </button>
+      </form>
+      <mat-button-toggle-group
+        class="segmentado"
+        aria-label="Mostrar"
+        hideSingleSelectionIndicator
+        [value]="filtro()"
+        (change)="filtro.set($event.value)"
+      >
+        <mat-button-toggle value="TODOS">Todos</mat-button-toggle>
+        <mat-button-toggle value="FORA">Fora do elenco</mat-button-toggle>
+        <mat-button-toggle value="NO_ELENCO">No elenco</mat-button-toggle>
+      </mat-button-toggle-group>
+    </div>
+
+    @if (elenco(); as e) {
+      @if (e.aviso || semData() > 0) {
+        <p class="aviso" role="status">
+          <app-icone nome="alerta" />
+          <span>
+            @if (e.aviso) {
+              {{ e.aviso }}
+            } @else {
+              {{ semData() }} {{ semData() === 1 ? 'atleta está' : 'atletas estão' }} sem data na
+              fonte em {{ e.temporada }}: informe ao adicionar.
+            }
+          </span>
+        </p>
+      }
+
+      @for (g of grupos(); track g.rotulo) {
+        <h2 class="setor">
+          {{ g.rotulo }} <small>{{ g.atletas.length }}</small>
+        </h2>
+        <ul class="atletas" [attr.aria-label]="g.rotulo">
+          @for (a of g.atletas; track a.id) {
+            <li [class.no-elenco]="a.noElenco" [class.aberta]="aberto() === a.id">
+              <div class="linha">
+                <span
+                  class="camisa"
+                  [attr.aria-label]="a.numero ? 'Número ' + a.numero : 'Sem número'"
+                >
+                  {{ a.numero ?? '–' }}
+                </span>
+                <div class="quem">
+                  <strong>{{ a.nome }}</strong>
+                  <small>
+                    @if (a.dataNascimento) {
+                      {{ idade(a.dataNascimento, hoje) }} anos · {{ dataBr(a.dataNascimento) }}
+                    } @else {
+                      Sem data na fonte
+                    }
+                    @if (a.noElenco && a.noElenco.nome !== a.nome) {
+                      · no elenco como {{ a.noElenco.nome }}
+                    }
+                    @if (!a.noElenco && a.homonimo) {
+                      · já há um {{ a.homonimo.nome }} no elenco
+                    }
+                  </small>
+                </div>
+                <div class="estado">
+                  @if (a.noElenco; as atleta) {
+                    <a class="selo no-elenco" [routerLink]="['/elenco', atleta.id]">
+                      <app-icone nome="confirmar" />
+                      {{ atleta.ativo ? rotuloPosicao(atleta.posicao) : 'Inativo' }}
+                    </a>
+                  } @else if (podeAdicionar && aberto() !== a.id) {
+                    @if (a.homonimo; as h) {
+                      <button
+                        mat-stroked-button
+                        type="button"
+                        [disabled]="salvando() === a.id"
+                        (click)="ligar(a)"
+                        [attr.aria-label]="
+                          'Ligar ' + a.nome + ' a ' + h.nome + ', que já está no elenco'
+                        "
+                      >
+                        <app-icone nome="ligacao" />É o {{ h.nome }}
+                      </button>
+                    }
+                    <button
+                      mat-stroked-button
+                      type="button"
+                      [attr.aria-label]="'Adicionar ' + a.nome + ' ao elenco'"
+                      (click)="abrir(a)"
+                    >
+                      <app-icone nome="mais" />Adicionar
+                    </button>
+                  } @else if (!podeAdicionar) {
+                    <span class="selo fora">Fora do elenco</span>
+                  }
+                </div>
+              </div>
+
+              @if (aberto() === a.id) {
+                <form
+                  class="confirmar"
+                  [formGroup]="formulario"
+                  (ngSubmit)="adicionar(a)"
+                  [attr.aria-label]="'Adicionar ' + a.nome"
+                >
+                  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                    <mat-label>Posição no elenco</mat-label>
+                    <mat-select formControlName="posicao">
+                      @for (grupo of gruposDePosicao; track grupo.rotulo) {
+                        <mat-optgroup [label]="grupo.rotulo">
+                          @for (p of grupo.posicoes; track p.valor) {
+                            <mat-option [value]="p.valor">{{ p.rotulo }}</mat-option>
+                          }
+                        </mat-optgroup>
+                      }
+                    </mat-select>
+                    @if (formulario.controls.posicao.invalid) {
+                      <mat-error>Escolha a posição</mat-error>
+                    }
+                  </mat-form-field>
+                  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                    <mat-label>Data de nascimento</mat-label>
+                    <input matInput type="date" formControlName="dataNascimento" [max]="hoje" />
+                    @if (formulario.controls.dataNascimento.invalid) {
+                      <mat-error>Informe a data</mat-error>
+                    }
+                  </mat-form-field>
+                  <div class="botoes">
+                    <button mat-button type="button" (click)="fechar()">Cancelar</button>
+                    <button mat-flat-button type="submit" [disabled]="salvando() === a.id">
+                      {{ salvando() === a.id ? 'Adicionando…' : 'Confirmar' }}
+                    </button>
+                  </div>
+                  <p class="dica">
+                    @if (a.posicaoSugerida) {
+                      Goleiro pela fonte. Confira a data antes de confirmar.
+                    } @else {
+                      A fonte só diz o setor; a posição exata é sua escolha.
+                    }
+                  </p>
+                </form>
+              }
+              @if (erroDaLinha(); as falha) {
+                @if (falha.id === a.id) {
+                  <p class="erro-linha" role="alert">{{ falha.texto }}</p>
+                }
+              }
+            </li>
+          }
+        </ul>
+      } @empty {
+        @if (vazioNoFiltro()) {
+          <p class="vazio">Nenhum atleta neste filtro.</p>
+        } @else {
+          <p class="vazio">A fonte não tem o elenco desta equipe.</p>
+        }
+      }
+    } @else if (carregando()) {
+      <p class="vazio">Buscando o elenco na API-Football…</p>
+    }
+  </section>
+}

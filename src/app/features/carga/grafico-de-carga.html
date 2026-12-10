@@ -1,0 +1,74 @@
+<figure class="grafico">
+  <svg
+    [attr.viewBox]="'0 0 ' + largura() + ' ' + altura"
+    role="img"
+    aria-label="Carga de treino por dia no período"
+    (mouseleave)="ativo.set(null)"
+  >
+    @for (v of grade(); track v) {
+      <line
+        class="grade"
+        [attr.x1]="margem.esquerda"
+        [attr.x2]="largura() - margem.direita"
+        [attr.y1]="y(v)"
+        [attr.y2]="y(v)"
+      />
+      <text class="eixo" [attr.x]="margem.esquerda - 8" [attr.y]="y(v) + 4" text-anchor="end">
+        {{ numero(v) }}
+      </text>
+    }
+    @for (d of dias(); track d.data; let i = $index) {
+      @if (d.carga > 0) {
+        <path
+          class="barra"
+          [class.apagada]="ativo() !== null && ativo() !== i"
+          [attr.d]="barra(i, d.carga)"
+        />
+      }
+      @if (d.minutosJogados > 0) {
+        <g class="jogo">
+          <circle [attr.cx]="x(i)" [attr.cy]="altura - margem.base + 10" r="5" />
+          <text [attr.x]="x(i)" [attr.y]="altura - margem.base + 13.5" text-anchor="middle">J</text>
+        </g>
+      }
+      @if (i % cadaQuantosRotulos() === 0) {
+        <text class="eixo" [attr.x]="x(i)" [attr.y]="altura - 8" text-anchor="middle">
+          {{ diaEMes(d.data) }}
+        </text>
+      }
+      <!-- Área de toque maior que a barra: a coluna inteira do dia. -->
+      <rect
+        class="alvo"
+        [attr.x]="x(i) - larguraBarra() / 2 - 2"
+        [attr.y]="margem.topo"
+        [attr.width]="larguraBarra() + 4"
+        [attr.height]="altura - margem.topo - margem.base + 18"
+        tabindex="0"
+        [attr.aria-label]="descricao(d)"
+        (mouseenter)="ativo.set(i)"
+        (focus)="ativo.set(i)"
+        (blur)="ativo.set(null)"
+      />
+    }
+    <line
+      class="base"
+      [attr.x1]="margem.esquerda"
+      [attr.x2]="largura() - margem.direita"
+      [attr.y1]="y(0)"
+      [attr.y2]="y(0)"
+    />
+  </svg>
+  @if (diaAtivo(); as a) {
+    <div class="dica" [style.left.%]="(x(a.indice) / largura()) * 100" role="status">
+      <strong>{{ diaEMes(a.dia.data) }}</strong>
+      <span
+        >Carga {{ numero(a.dia.carga)
+        }}{{ a.dia.sessoes > 1 ? ' · ' + a.dia.sessoes + ' sessões' : '' }}</span
+      >
+      @if (a.dia.minutosJogados > 0) {
+        <span>Jogo · {{ a.dia.minutosJogados }} min</span>
+      }
+    </div>
+  }
+  <figcaption><span class="marca-jogo">J</span> dia de jogo do atleta</figcaption>
+</figure>

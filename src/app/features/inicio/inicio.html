@@ -1,0 +1,88 @@
+<header class="pagina-topo">
+  <div>
+    <p class="data">{{ hoje }}</p>
+    <h1>Olá, {{ primeiroNome() }}</h1>
+  </div>
+  <a mat-stroked-button routerLink="/elenco">
+    <app-icone nome="elenco" />
+    Ver elenco
+  </a>
+</header>
+
+@if (erro()) {
+  <p class="painel painel-corpo" role="alert">
+    Não foi possível carregar o elenco. Recarregue a página.
+  </p>
+}
+
+<app-resumo-elenco [atletas]="atletas()" [total]="total()" />
+
+<div class="grade">
+  <section class="painel" aria-labelledby="titulo-composicao">
+    <div class="painel-titulo">
+      <h2 id="titulo-composicao">Composição do elenco</h2>
+      <span class="nota">Atletas ativos por setor</span>
+    </div>
+    <ul class="setores">
+      @for (s of setores(); track s.valor) {
+        <li>
+          <div class="setor-topo">
+            <strong>{{ s.rotulo }}</strong>
+            <span class="quantidade">{{ s.atletas.length }}</span>
+          </div>
+          <div class="barra" aria-hidden="true">
+            <span [style.width.%]="s.proporcao * 100"></span>
+          </div>
+          <div class="chapas">
+            @for (a of s.atletas; track a.id) {
+              <a
+                class="chapa"
+                [routerLink]="['/elenco', a.id]"
+                [attr.title]="a.nome + ' · ' + rotuloPosicao(a.posicao)"
+              >
+                <span class="camisa">{{ siglaPosicao(a.posicao) }}</span>
+                <span class="chapa-nome">{{ a.nome }}</span>
+              </a>
+            } @empty {
+              <span class="nota">Nenhum atleta neste setor.</span>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="painel" aria-labelledby="titulo-atencao">
+    <div class="painel-titulo">
+      <h2 id="titulo-atencao">Precisam de atenção</h2>
+    </div>
+    @if (atletas()) {
+      <ul class="atencao">
+        @for (a of emAtencao(); track a.id) {
+          <li>
+            <a [routerLink]="['/elenco', a.id]">
+              <span class="camisa">{{ siglaPosicao(a.posicao) }}</span>
+              <span class="nome">
+                {{ a.nome }}
+                @if (previsoes().has(a.id)) {
+                  <small class="previsao"
+                    >Retorno: {{ rotuloPrevisao(previsoes().get(a.id) ?? null) }}</small
+                  >
+                }
+              </span>
+              <app-selo-status [status]="a.status" />
+            </a>
+          </li>
+        } @empty {
+          <li class="tudo-certo">
+            <span class="selo-ok" aria-hidden="true">✓</span>
+            <span>
+              <strong>Todos os atletas ativos estão aptos.</strong>
+              Suspensões, cartões pendurados e lesões aparecem aqui.
+            </span>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</div>

@@ -1,0 +1,172 @@
+<a routerLink="/calendario" class="voltar"><app-icone nome="voltar" />Calendário</a>
+
+<header class="pagina-topo">
+  <div>
+    <h1>Competições</h1>
+    <p class="subtitulo">Campeonatos que o clube disputa, por temporada</p>
+  </div>
+</header>
+
+<div class="grade" [class.uma-coluna]="!podeEditar">
+  <section class="painel" aria-labelledby="titulo-lista">
+    <div class="painel-titulo"><h2 id="titulo-lista">Cadastradas</h2></div>
+    @if (competicoes(); as lista) {
+      <ul class="lista">
+        @for (c of lista; track c.id) {
+          <li [class.selecionada]="editando()?.id === c.id">
+            <span class="temporada">{{ c.temporada }}</span>
+            <span class="info">
+              <strong>{{ c.nome }}</strong>
+              <span>
+                {{ rotuloTipo(c.tipo) }}
+                @if (c.serie) {
+                  · Série {{ c.serie }}
+                }
+              </span>
+              <span class="regulamento">
+                <span class="mini-cartao amarelo" aria-hidden="true"></span>
+                {{ c.amarelosParaSuspensao }} amarelos suspendem ·
+                <span class="mini-cartao vermelho" aria-hidden="true"></span>
+                vermelho: {{ c.jogosPorVermelho }} {{ c.jogosPorVermelho === 1 ? 'jogo' : 'jogos' }}
+                @if (c.zerarAmarelosNaRodada) {
+                  · zera na rodada {{ c.zerarAmarelosNaRodada }}
+                }
+              </span>
+            </span>
+            @if (podeEditar) {
+              <button mat-button type="button" (click)="editar(c)">
+                <app-icone nome="editar" />Editar
+              </button>
+            }
+          </li>
+        } @empty {
+          <li class="vazio">Nenhuma competição cadastrada.</li>
+        }
+      </ul>
+    }
+  </section>
+
+  @if (podeEditar) {
+    <section class="painel" aria-labelledby="titulo-form">
+      <div class="painel-titulo">
+        <h2 id="titulo-form">{{ editando() ? 'Editar competição' : 'Nova competição' }}</h2>
+        @if (editando()) {
+          <button mat-button type="button" (click)="nova()">Cancelar</button>
+        }
+      </div>
+      <form
+        class="painel-corpo formulario-grade"
+        [formGroup]="formulario"
+        (ngSubmit)="salvar()"
+        novalidate
+      >
+        <mat-form-field>
+          <mat-label>Nome</mat-label>
+          <input
+            matInput
+            formControlName="nome"
+            maxlength="120"
+            placeholder="Ex.: Brasileirão Série A"
+            autocomplete="off"
+          />
+          @if (formulario.controls.nome.invalid) {
+            <mat-error>Informe o nome.</mat-error>
+          }
+        </mat-form-field>
+        @if (erroNome(); as e) {
+          <p class="erro" role="alert">{{ e }}</p>
+        }
+
+        <mat-form-field>
+          <mat-label>Temporada</mat-label>
+          <input matInput type="number" formControlName="temporada" />
+          @if (formulario.controls.temporada.invalid) {
+            <mat-error>Ano entre 1900 e 2100.</mat-error>
+          }
+        </mat-form-field>
+
+        <div class="campo">
+          <span class="rotulo" id="rotulo-tipo">Formato</span>
+          <mat-button-toggle-group
+            formControlName="tipo"
+            aria-labelledby="rotulo-tipo"
+            hideSingleSelectionIndicator
+          >
+            @for (t of tipos; track t.valor) {
+              <mat-button-toggle [value]="t.valor">{{ t.rotulo }}</mat-button-toggle>
+            }
+          </mat-button-toggle-group>
+        </div>
+
+        <div class="campo">
+          <span class="rotulo" id="rotulo-serie">Série</span>
+          <mat-button-toggle-group
+            formControlName="serie"
+            aria-labelledby="rotulo-serie"
+            hideSingleSelectionIndicator
+          >
+            <mat-button-toggle value="">Sem série</mat-button-toggle>
+            <mat-button-toggle value="A">Série A</mat-button-toggle>
+            <mat-button-toggle value="B">Série B</mat-button-toggle>
+          </mat-button-toggle-group>
+        </div>
+
+        <fieldset class="regulamento-campos">
+          <legend>Regulamento disciplinar</legend>
+          <div class="tres">
+            <mat-form-field>
+              <mat-label>Amarelos para suspensão</mat-label>
+              <input
+                matInput
+                type="number"
+                min="1"
+                [max]="maximoRegulamento"
+                formControlName="amarelosParaSuspensao"
+              />
+              @if (formulario.controls.amarelosParaSuspensao.invalid) {
+                <mat-error>Entre 1 e {{ maximoRegulamento }}.</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>Jogos por vermelho</mat-label>
+              <input
+                matInput
+                type="number"
+                min="0"
+                [max]="maximoRegulamento"
+                formControlName="jogosPorVermelho"
+              />
+              @if (formulario.controls.jogosPorVermelho.invalid) {
+                <mat-error>Entre 0 e {{ maximoRegulamento }}.</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>Zerar amarelos na rodada</mat-label>
+              <input
+                matInput
+                type="number"
+                min="1"
+                formControlName="zerarAmarelosNaRodada"
+                placeholder="Em branco: não zera na competição"
+              />
+              <mat-hint>Opcional. Ex.: rodada em que começa uma nova fase.</mat-hint>
+              @if (formulario.controls.zerarAmarelosNaRodada.invalid) {
+                <mat-error>Rodada a partir de 1.</mat-error>
+              }
+            </mat-form-field>
+          </div>
+          <p class="nota">
+            Confira no regulamento da competição. Dois amarelos na mesma partida contam como
+            expulsão e não entram no acúmulo.
+          </p>
+        </fieldset>
+
+        <div class="acoes">
+          <button mat-flat-button type="submit" [disabled]="salvando()">
+            {{ editando() ? 'Salvar alterações' : 'Cadastrar competição' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+</div>

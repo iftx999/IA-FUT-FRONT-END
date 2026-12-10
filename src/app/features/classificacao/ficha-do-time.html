@@ -1,0 +1,105 @@
+<a
+  class="voltar"
+  routerLink="/calendario/classificacao"
+  [queryParams]="{ competicao: competicaoId() }"
+>
+  <app-icone nome="voltar" />Classificação
+</a>
+
+@if (erro()) {
+  <p class="erro" role="alert"><app-icone nome="alerta" />Não foi possível carregar o time.</p>
+}
+
+@if (desempenho(); as d) {
+  <header class="cabeca">
+    <app-escudo-time tamanho="medio" [sigla]="d.time.sigla" [nosso]="ehDoClube()" />
+    <div>
+      <p class="sobretitulo">
+        {{ d.competicao.nome }}
+        @if (ehProximo()) {
+          · <strong>Próximo adversário</strong>
+        }
+      </p>
+      <h1>{{ d.time.nome }}</h1>
+    </div>
+    @if (ehProximo() && tabela()?.proximaPartidaId; as partida) {
+      <a
+        mat-flat-button
+        class="ver-relatorio"
+        [routerLink]="['/calendario/partidas', partida, 'relatorio']"
+      >
+        <app-icone nome="tabela" />
+        Relatório do adversário
+      </a>
+    }
+  </header>
+
+  @if (linha(); as l) {
+    <section class="painel numeros" aria-label="Números na tabela">
+      <div>
+        <span>Posição</span><strong>{{ l.posicao }}º</strong>
+      </div>
+      <div>
+        <span>Pontos</span><strong>{{ l.pontos }}</strong>
+      </div>
+      <div>
+        <span>Jogos</span><strong>{{ l.jogos }}</strong>
+      </div>
+      <div>
+        <span>V-E-D</span><strong>{{ l.vitorias }}-{{ l.empates }}-{{ l.derrotas }}</strong>
+      </div>
+      <div>
+        <span>Gols</span><strong>{{ l.golsPro }}:{{ l.golsContra }}</strong>
+      </div>
+      <div>
+        <span>Últimos</span>
+        <span class="ultimos">
+          @for (r of l.ultimos; track $index) {
+            <i [class]="r" [attr.title]="rotuloResultado[r]">{{ letra[r] }}</i>
+          } @empty {
+            –
+          }
+        </span>
+      </div>
+    </section>
+  }
+
+  <section class="painel" aria-labelledby="titulo-jogos">
+    <div class="painel-titulo"><h2 id="titulo-jogos">Jogos na competição</h2></div>
+    <ul class="jogos">
+      @for (p of d.partidas; track p.id) {
+        <li>
+          <a [routerLink]="['/calendario/partidas', p.id]">
+            <span class="quando"
+              >{{ rotuloRodada(p.rodada) }} · {{ dataPorExtenso(p.dataHora) }}</span
+            >
+            <span class="confronto">
+              <span class="mandante" [class.este]="p.mandante.id === d.time.id">{{
+                p.mandante.nome
+              }}</span>
+              <strong class="placar">
+                @if (p.golsMandante !== null) {
+                  {{ p.golsMandante }} × {{ p.golsVisitante }}
+                } @else {
+                  ×
+                }
+              </strong>
+              <span class="visitante" [class.este]="p.visitante.id === d.time.id">{{
+                p.visitante.nome
+              }}</span>
+            </span>
+            @if (p.situacao !== 'ENCERRADA') {
+              <span class="situacao">{{ rotuloSituacao(p.situacao) }}</span>
+            }
+          </a>
+        </li>
+      } @empty {
+        <li class="vazio">Nenhum jogo deste time gravado na competição.</li>
+      }
+    </ul>
+  </section>
+  <p class="nota">
+    Dados dos jogos gravados no calendário do clube. Análise do adversário chega com a fonte externa
+    e a IA (fases 2 e 3).
+  </p>
+}

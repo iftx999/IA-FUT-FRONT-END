@@ -1,0 +1,129 @@
+<header class="pagina-topo">
+  <div>
+    <h1>Elenco</h1>
+    @if (pagina(); as p) {
+      <p class="subtitulo">
+        {{ p.totalItens }} {{ p.totalItens === 1 ? 'atleta' : 'atletas' }}
+        {{ filtros.controls.ativo.value ? (p.totalItens === 1 ? 'ativo' : 'ativos') : 'no total' }}
+      </p>
+    }
+  </div>
+  <div class="acoes-topo">
+    @if (podeVerFonte) {
+      <a mat-stroked-button routerLink="/elenco/fonte">
+        <app-icone nome="ligacao" />
+        Elenco pela fonte
+      </a>
+    }
+    @if (podeEditar) {
+      <a mat-flat-button routerLink="/elenco/novo">
+        <app-icone nome="mais" />
+        Novo atleta
+      </a>
+    }
+  </div>
+</header>
+
+<app-resumo-elenco [atletas]="ativos()?.itens ?? null" [total]="ativos()?.total ?? null" />
+
+<section class="painel">
+  <form class="filtros" [formGroup]="filtros" role="search" aria-label="Filtrar elenco">
+    <mat-form-field class="busca">
+      <app-icone matPrefix nome="busca" class="prefixo" />
+      <input
+        matInput
+        type="search"
+        formControlName="nome"
+        placeholder="Buscar por nome"
+        aria-label="Buscar por nome"
+      />
+    </mat-form-field>
+    <mat-form-field class="seletor">
+      <mat-label>Posição</mat-label>
+      <mat-select formControlName="posicao">
+        <mat-option value="">Todas as posições</mat-option>
+        @for (p of posicoes; track p.valor) {
+          <mat-option [value]="p.valor">{{ p.rotulo }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field class="seletor">
+      <mat-label>Status</mat-label>
+      <mat-select formControlName="status">
+        <mat-option value="">Todos os status</mat-option>
+        @for (s of statusPossiveis; track s.valor) {
+          <mat-option [value]="s.valor">{{ s.rotulo }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-slide-toggle formControlName="ativo" class="so-ativos">Só ativos</mat-slide-toggle>
+  </form>
+
+  @if (erro()) {
+    <p class="aviso-erro" role="alert">
+      <app-icone nome="alerta" />Não foi possível carregar o elenco. Recarregue a página.
+    </p>
+  }
+
+  @if (pagina(); as p) {
+    <table class="atletas">
+      <thead>
+        <tr>
+          <th scope="col">Atleta</th>
+          <th scope="col" class="col-posicao">Posição</th>
+          <th scope="col">Status</th>
+          <th scope="col" class="col-seta"><span class="visualmente-oculto">Abrir</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (a of p.itens; track a.id) {
+          <tr (click)="abrir(a.id)" [class.inativo]="!a.ativo">
+            <td>
+              <div class="atleta">
+                <span class="camisa">{{ siglaPosicao(a.posicao) }}</span>
+                <div class="identificacao">
+                  <a
+                    class="nome"
+                    [routerLink]="['/elenco', a.id]"
+                    (click)="$event.stopPropagation()"
+                  >
+                    {{ a.nome }}
+                  </a>
+                  <span class="detalhe">
+                    <span class="posicao-celular">{{ rotuloPosicao(a.posicao) }} · </span>
+                    {{ idade(a.dataNascimento) }} anos
+                    @if (!a.ativo) {
+                      · Inativo
+                    }
+                  </span>
+                </div>
+              </div>
+            </td>
+            <td class="col-posicao">{{ rotuloPosicao(a.posicao) }}</td>
+            <td><app-selo-status [status]="a.status" /></td>
+            <td class="col-seta"><app-icone nome="direita" /></td>
+          </tr>
+        } @empty {
+          <tr class="vazio">
+            <td colspan="4">
+              Nenhum atleta encontrado com esses filtros.
+              @if (podeEditar && p.totalItens === 0 && !filtros.controls.nome.value) {
+                <a routerLink="/elenco/novo">Cadastre o primeiro atleta.</a>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    @if (p.totalPaginas > 1) {
+      <mat-paginator
+        [length]="p.totalItens"
+        [pageSize]="p.tamanho"
+        [pageIndex]="p.pagina"
+        [hidePageSize]="true"
+        (page)="mudarPagina($event)"
+      />
+    }
+  }
+</section>

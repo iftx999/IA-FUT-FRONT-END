@@ -1,0 +1,165 @@
+<a
+  class="voltar"
+  routerLink="/calendario/classificacao"
+  [queryParams]="{ competicao: competicaoId() }"
+>
+  <app-icone nome="voltar" />Classificação
+</a>
+<header class="pagina-topo">
+  <div>
+    <h1>Regras da tabela</h1>
+    <p class="subtitulo">
+      {{ competicao()?.nome ?? '' }} {{ competicao()?.temporada ?? '' }}: siga o regulamento da
+      competição. Cada temporada tem as suas regras.
+    </p>
+  </div>
+</header>
+
+@if (erro(); as mensagem) {
+  <p class="erro" role="alert"><app-icone nome="alerta" />{{ mensagem }}</p>
+}
+
+<section class="painel" aria-labelledby="titulo-criterios">
+  <div class="painel-titulo">
+    <h2 id="titulo-criterios">Critérios de desempate</h2>
+    <button mat-button type="button" (click)="restaurarPadrao()">Usar a ordem padrão</button>
+  </div>
+  <div class="painel-corpo">
+    <p class="nota">
+      Aplicados nesta ordem quando dois ou mais times empatam em pontos. Se nenhum desempatar, vale
+      a ordem alfabética (sorteio e cartões não são calculados).
+    </p>
+    @if (criterios(); as lista) {
+      <ol class="criterios">
+        @for (c of lista; track c; let i = $index, primeiro = $first, ultimo = $last) {
+          <li>
+            <span class="ordem">{{ i + 1 }}º</span>
+            <span class="nome">{{ rotulo(c) }}</span>
+            <button
+              mat-icon-button
+              type="button"
+              [disabled]="primeiro"
+              (click)="mover(i, -1)"
+              [attr.aria-label]="'Subir ' + rotulo(c)"
+              matTooltip="Subir"
+            >
+              <app-icone nome="subir" />
+            </button>
+            <button
+              mat-icon-button
+              type="button"
+              [disabled]="ultimo"
+              (click)="mover(i, 1)"
+              [attr.aria-label]="'Descer ' + rotulo(c)"
+              matTooltip="Descer"
+            >
+              <app-icone nome="descer" />
+            </button>
+            <button
+              mat-icon-button
+              type="button"
+              (click)="remover(i)"
+              [attr.aria-label]="'Tirar ' + rotulo(c)"
+              matTooltip="Tirar"
+            >
+              <app-icone nome="lixeira" />
+            </button>
+          </li>
+        } @empty {
+          <li class="vazio">Sem critério: empates em pontos ficam em ordem alfabética.</li>
+        }
+      </ol>
+      @if (naoUsados().length) {
+        <mat-form-field class="adicionar" subscriptSizing="dynamic">
+          <mat-label>Acrescentar critério</mat-label>
+          <mat-select (selectionChange)="adicionar($event.value); $event.source.value = null">
+            @for (d of naoUsados(); track d.criterio) {
+              <mat-option [value]="d.criterio">{{ d.rotulo }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+    }
+  </div>
+</section>
+
+<section class="painel" aria-labelledby="titulo-zonas">
+  <div class="painel-titulo">
+    <h2 id="titulo-zonas">Zonas da tabela</h2>
+    <button mat-button type="button" (click)="adicionarZona()">
+      <app-icone nome="mais" />Nova zona
+    </button>
+  </div>
+  <div class="painel-corpo">
+    <p class="nota">
+      Título ou acesso, vagas continentais, rebaixamento: uma faixa de posições com nome e cor.
+    </p>
+    @for (z of zonas(); track $index; let i = $index) {
+      <div class="zona">
+        <i class="amostra" [style.background]="corCss(z.cor)" aria-hidden="true"></i>
+        <mat-form-field class="pos" subscriptSizing="dynamic">
+          <mat-label>De</mat-label>
+          <input
+            matInput
+            type="number"
+            min="1"
+            max="100"
+            [ngModel]="z.inicio"
+            (ngModelChange)="mudarZona(i, 'inicio', +$event)"
+          />
+        </mat-form-field>
+        <mat-form-field class="pos" subscriptSizing="dynamic">
+          <mat-label>Até</mat-label>
+          <input
+            matInput
+            type="number"
+            min="1"
+            max="100"
+            [ngModel]="z.fim"
+            (ngModelChange)="mudarZona(i, 'fim', +$event)"
+          />
+        </mat-form-field>
+        <mat-form-field class="nome-zona" subscriptSizing="dynamic">
+          <mat-label>Nome</mat-label>
+          <input
+            matInput
+            maxlength="40"
+            [ngModel]="z.nome"
+            (ngModelChange)="mudarZona(i, 'nome', $event)"
+          />
+        </mat-form-field>
+        <mat-form-field class="cor" subscriptSizing="dynamic">
+          <mat-label>Cor</mat-label>
+          <mat-select [value]="z.cor" (selectionChange)="mudarZona(i, 'cor', $event.value)">
+            @for (c of cores; track c.valor) {
+              <mat-option [value]="c.valor">{{ c.rotulo }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <button
+          mat-icon-button
+          type="button"
+          (click)="removerZona(i)"
+          [attr.aria-label]="'Tirar a zona ' + z.nome"
+          matTooltip="Tirar zona"
+        >
+          <app-icone nome="lixeira" />
+        </button>
+      </div>
+    } @empty {
+      <p class="vazio">Nenhuma zona. A tabela aparece sem cores.</p>
+    }
+  </div>
+</section>
+
+<div class="rodape">
+  <a
+    mat-button
+    routerLink="/calendario/classificacao"
+    [queryParams]="{ competicao: competicaoId() }"
+    >Cancelar</a
+  >
+  <button mat-flat-button type="button" [disabled]="!criterios() || salvando()" (click)="salvar()">
+    <app-icone nome="salvar" />Salvar regras
+  </button>
+</div>

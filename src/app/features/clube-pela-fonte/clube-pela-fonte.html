@@ -1,0 +1,171 @@
+<header class="pagina-topo">
+  <div>
+    <a class="voltar" routerLink="/clube"><app-icone nome="voltar" />Clube</a>
+    <h1>Montar pela fonte</h1>
+    <p class="subtitulo">
+      Escolha a equipe na API-Football e os campeonatos: o calendário e os resultados chegam
+      sozinhos.
+    </p>
+  </div>
+</header>
+
+@if (erro(); as e) {
+  <p class="painel painel-corpo erro" role="alert"><app-icone nome="alerta" />{{ e }}</p>
+}
+
+<ol class="passos">
+  <li class="painel" aria-labelledby="passo-equipe">
+    <div class="painel-titulo">
+      <h2 id="passo-equipe"><span class="numero">1</span>Equipe</h2>
+    </div>
+    <div class="painel-corpo">
+      @if (equipe(); as eq) {
+        <div class="escolhida">
+          <app-icone nome="verificado" />
+          <div>
+            <strong>{{ eq.nome }}</strong>
+            @if (eq.pais) {
+              <small>{{ eq.pais }}</small>
+            }
+            @if (vinculo()?.equipeId === eq.id) {
+              <small>Vinculada ao clube</small>
+            }
+          </div>
+          <button mat-button type="button" (click)="trocarEquipe()">Trocar</button>
+        </div>
+      } @else {
+        <form class="busca" (ngSubmit)="buscar()">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Nome da equipe</mat-label>
+            <input
+              matInput
+              name="termo"
+              autocomplete="off"
+              [ngModel]="termo()"
+              (ngModelChange)="termo.set($event)"
+            />
+            <mat-hint>3 letras ou mais. Ex.: Fortaleza, Inter de Limeira</mat-hint>
+          </mat-form-field>
+          <button mat-flat-button type="submit" [disabled]="!podeBuscar()">
+            <app-icone nome="busca" />Buscar
+          </button>
+        </form>
+        @if (equipes(); as lista) {
+          <ul class="equipes" aria-label="Equipes encontradas">
+            @for (e of lista; track e.id) {
+              <li>
+                <button type="button" class="equipe" (click)="escolherEquipe(e)">
+                  <strong>{{ e.nome }}</strong>
+                  <small>{{ e.pais ?? 'País não informado' }}</small>
+                  <app-icone nome="direita" />
+                </button>
+              </li>
+            } @empty {
+              <li class="vazio">Nenhuma equipe com esse nome na fonte.</li>
+            }
+          </ul>
+          @if (lista.length > 1) {
+            <p class="dica">Confira o país: a fonte também traz sub-20, feminino e homônimos.</p>
+          }
+        }
+      }
+    </div>
+  </li>
+
+  @if (equipe()) {
+    <li class="painel" aria-labelledby="passo-campeonatos">
+      <div class="painel-titulo">
+        <h2 id="passo-campeonatos"><span class="numero">2</span>Campeonatos</h2>
+      </div>
+      <div class="painel-corpo">
+        <form class="busca" (ngSubmit)="verCampeonatos()">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="temporada">
+            <mat-label>Temporada</mat-label>
+            <input
+              matInput
+              type="number"
+              name="temporada"
+              min="1900"
+              max="2100"
+              [ngModel]="temporada()"
+              (ngModelChange)="temporada.set($event)"
+            />
+          </mat-form-field>
+          <button mat-stroked-button type="submit" [disabled]="carregandoCampeonatos()">
+            Ver campeonatos
+          </button>
+        </form>
+
+        @if (campeonatos(); as lista) {
+          <ul class="campeonatos" aria-label="Campeonatos da equipe">
+            @for (c of lista; track c.id) {
+              <li [class.indisponivel]="!c.importavel">
+                <mat-checkbox
+                  [disabled]="!c.importavel"
+                  [checked]="escolhidos().has(c.id)"
+                  (change)="alternar(c.id, $event.checked)"
+                >
+                  <span class="nome">{{ c.nome }}</span>
+                  <small>
+                    {{ c.pais }}
+                    @if (periodo(c.inicio, c.fim); as p) {
+                      · {{ p }}
+                    }
+                  </small>
+                </mat-checkbox>
+                @if (jaVinculado(c)) {
+                  <span class="selo vinculado">Vinculado</span>
+                } @else if (!c.importavel) {
+                  <span class="motivo">{{ c.motivo }}</span>
+                }
+              </li>
+            } @empty {
+              <li class="vazio">A fonte não tem campeonatos desta equipe nesta temporada.</li>
+            }
+          </ul>
+          <div class="acoes">
+            <button mat-flat-button type="button" [disabled]="!podeVincular()" (click)="vincular()">
+              <app-icone nome="ligacao" />{{ vinculando() ? 'Vinculando…' : 'Vincular ao clube' }}
+            </button>
+          </div>
+        }
+      </div>
+    </li>
+  }
+
+  @if (resultado(); as feitos) {
+    <li class="painel" aria-labelledby="passo-resultado">
+      <div class="painel-titulo">
+        <h2 id="passo-resultado"><span class="numero">3</span>Pronto</h2>
+      </div>
+      <ul class="painel-corpo feitos">
+        @for (f of feitos; track f.campeonatoId) {
+          <li>
+            <app-icone [nome]="f.aviso ? 'alerta' : 'confirmar'" />
+            <div>
+              <strong>{{ f.nome }}</strong>
+              @if (f.aviso) {
+                <small>{{ f.aviso }}</small>
+              } @else {
+                <small>
+                  Competição e fonte criadas. A primeira coleta está trazendo a temporada: em
+                  instantes os jogos aparecem no calendário.
+                </small>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+      <div class="acoes links">
+        <a mat-stroked-button routerLink="/calendario">Ver calendário</a>
+        <a mat-stroked-button routerLink="/elenco/fonte">Adicionar o elenco</a>
+        <a mat-button routerLink="/importacao">Revisão de nomes</a>
+        <a mat-button routerLink="/fontes">Saúde das fontes</a>
+      </div>
+      <p class="dica">
+        Nomes de times que não batem com o cadastro esperam a revisão do analista; os jogos deles
+        entram depois que o nome for ligado.
+      </p>
+    </li>
+  }
+</ol>

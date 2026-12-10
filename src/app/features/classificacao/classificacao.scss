@@ -1,0 +1,383 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.voltar {
+  margin-bottom: -0.5rem;
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: center;
+}
+
+.campo-competicao {
+  width: min(22rem, 100%);
+}
+
+.campo-rodada {
+  width: 10rem;
+}
+
+.rolagem {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 0.55rem 0.5rem;
+  border-top: 1px solid var(--gf-borda);
+  text-align: center;
+  white-space: nowrap;
+}
+
+thead th {
+  border-top: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--gf-tinta-suave);
+}
+
+abbr {
+  text-decoration: none;
+}
+
+.pos {
+  position: relative;
+  width: 2.75rem;
+  padding-left: 1rem;
+  font-weight: 600;
+}
+
+.faixa-zona {
+  position: absolute;
+  top: 0.35rem;
+  bottom: 0.35rem;
+  left: 0.35rem;
+  width: 0.25rem;
+  border-radius: 999px;
+}
+
+.time {
+  min-width: 13rem;
+  text-align: left;
+  font-weight: 500;
+}
+
+.time a {
+  display: inline-flex;
+  gap: 0.6rem;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+
+.time a:hover .nome,
+.time a:focus-visible .nome {
+  text-decoration: underline;
+}
+
+.etiqueta {
+  margin-left: 0.5rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--gf-destaque);
+  background: color-mix(in srgb, var(--gf-destaque) 12%, transparent);
+}
+
+.etiqueta.proximo {
+  color: var(--gf-tinta);
+  background: var(--gf-fundo);
+  border: 1px solid var(--gf-borda);
+}
+
+a.etiqueta.proximo {
+  text-decoration: none;
+  &:hover,
+  &:focus-visible {
+    border-color: var(--gf-destaque);
+    color: var(--gf-destaque);
+  }
+}
+
+.destaque-col {
+  font-family: var(--gf-fonte-titulo);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+tr.nosso td,
+tr.nosso th {
+  background: color-mix(in srgb, var(--gf-destaque) 9%, transparent);
+}
+
+tr.nosso .time {
+  font-weight: 700;
+}
+
+tr.proximo td,
+tr.proximo th {
+  background: color-mix(in srgb, var(--gf-tinta) 4%, transparent);
+}
+
+.ultimos {
+  display: inline-flex;
+  gap: 0.2rem;
+}
+
+.ultimos i {
+  display: inline-grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  font-size: 0.625rem;
+  font-style: normal;
+  font-weight: 700;
+  color: #fff;
+}
+
+.ultimos .VITORIA {
+  background: var(--status-bom);
+}
+
+.ultimos .EMPATE {
+  background: var(--status-neutro);
+}
+
+.ultimos .DERROTA {
+  background: var(--status-critico);
+}
+
+.pendurados.tem {
+  display: inline-block;
+  min-width: 1.5rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  font-weight: 700;
+  color: var(--status-atencao);
+  background: var(--status-atencao-fundo);
+  cursor: help;
+}
+
+.sem-dado {
+  color: var(--gf-tinta-suave);
+}
+
+.legenda {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem 1rem;
+  border-top: 1px solid var(--gf-borda);
+  font-size: 0.8125rem;
+  color: var(--gf-tinta-suave);
+}
+
+.legenda p {
+  margin: 0;
+}
+
+.zonas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--gf-tinta);
+}
+
+.zonas li {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.zonas i {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 0.2rem;
+}
+
+.vazio {
+  padding: 2rem 1.25rem;
+  text-align: center;
+  color: var(--gf-tinta-suave);
+}
+
+section.vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.erro {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--gf-raio);
+  color: var(--status-critico);
+  background: var(--status-critico-fundo);
+}
+
+/* Mata-mata */
+.confrontos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 1rem 1.25rem 1.25rem;
+  list-style: none;
+}
+
+.confrontos > li {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.875rem;
+  border: 1px solid var(--gf-borda);
+  border-radius: var(--gf-raio);
+}
+
+.lado {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-width: 0;
+  font-weight: 500;
+}
+
+.lado span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lado.direita {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.lado.venceu {
+  font-weight: 700;
+}
+
+.lado:not(.venceu) {
+  color: var(--gf-tinta);
+}
+
+.agregado {
+  font-family: var(--gf-fonte-titulo);
+  font-size: 1.5rem;
+}
+
+.agregado small {
+  font-size: 1rem;
+  color: var(--gf-tinta-suave);
+}
+
+.jogos {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0.5rem 0 0;
+  border-top: 1px dashed var(--gf-borda);
+  list-style: none;
+  font-size: 0.8125rem;
+}
+
+.jogos a {
+  color: var(--gf-tinta-suave);
+  text-decoration: none;
+}
+
+.jogos a:hover {
+  color: var(--gf-destaque);
+}
+
+.nota {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--status-atencao);
+}
+
+@media (width < 40rem) {
+  th,
+  td {
+    padding: 0.5rem 0.35rem;
+  }
+
+  .pos,
+  .time {
+    position: sticky;
+    z-index: 1;
+    background: var(--gf-superficie);
+  }
+
+  .pos {
+    left: 0;
+    box-sizing: border-box;
+    width: 2.5rem;
+    min-width: 2.5rem;
+    max-width: 2.5rem;
+    padding-left: 0.75rem;
+  }
+
+  .time {
+    left: 2.5rem;
+    min-width: 9.5rem;
+    max-width: 9.5rem;
+    box-shadow: 1px 0 0 var(--gf-borda);
+  }
+
+  .time .nome {
+    overflow: hidden;
+    max-width: 6.5rem;
+    text-overflow: ellipsis;
+  }
+
+  .time .etiqueta {
+    display: none;
+  }
+
+  tr.nosso .pos,
+  tr.nosso .time {
+    background: color-mix(in srgb, var(--gf-destaque) 9%, var(--gf-superficie));
+  }
+
+  tr.proximo .pos,
+  tr.proximo .time {
+    background: color-mix(in srgb, var(--gf-tinta) 4%, var(--gf-superficie));
+  }
+
+  .campo-competicao,
+  .campo-rodada {
+    width: 100%;
+  }
+
+  .confrontos {
+    grid-template-columns: 1fr;
+    padding: 0.75rem;
+  }
+}

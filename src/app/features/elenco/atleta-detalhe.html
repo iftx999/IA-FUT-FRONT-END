@@ -1,0 +1,110 @@
+<a routerLink="/elenco" class="voltar"><app-icone nome="voltar" />Elenco</a>
+
+@if (naoEncontrado()) {
+  <section class="painel painel-corpo">
+    <h1>Atleta não encontrado</h1>
+    <p class="subtitulo">Ele pode ter sido removido ou o link está errado.</p>
+  </section>
+} @else {
+  @if (atleta(); as a) {
+    <header class="painel ficha-topo" [class.inativo]="!a.ativo">
+      <span class="camisa grande">{{ siglaPosicao(a.posicao) }}</span>
+      <div class="ficha-texto">
+        <div class="ficha-nome">
+          <h1>{{ a.nome }}</h1>
+          <app-selo-status [status]="a.status" />
+        </div>
+        <p class="subtitulo">
+          {{ rotuloPosicao(a.posicao) }} · {{ idade(a.dataNascimento) }} anos · nascido em
+          {{ dataBr(a.dataNascimento) }}
+        </p>
+        @if (!a.ativo) {
+          <p class="aviso-inativo">
+            <app-icone nome="arquivar" />Inativo: fora das listas do elenco, histórico preservado.
+          </p>
+        }
+      </div>
+      @if (podeEditar) {
+        <button
+          mat-stroked-button
+          type="button"
+          class="alternar"
+          [disabled]="salvando()"
+          (click)="alternarAtivo(a)"
+        >
+          <app-icone [nome]="a.ativo ? 'arquivar' : 'restaurar'" />
+          {{ a.ativo ? 'Inativar' : 'Reativar' }}
+        </button>
+      }
+    </header>
+  } @else if (!id()) {
+    <header class="pagina-topo">
+      <div>
+        <h1>Novo atleta</h1>
+        <p class="subtitulo">Ele entra no elenco como apto.</p>
+      </div>
+    </header>
+  }
+
+  @if (atleta() || !id()) {
+    <div class="grade" [class.uma-coluna]="!(podeEditar && atleta())">
+      <section class="painel" aria-labelledby="titulo-dados">
+        <div class="painel-titulo"><h2 id="titulo-dados">Dados do atleta</h2></div>
+        <form
+          class="painel-corpo formulario-grade"
+          [formGroup]="formulario"
+          (ngSubmit)="salvar()"
+          novalidate
+        >
+          <mat-form-field>
+            <mat-label>Nome</mat-label>
+            <input matInput formControlName="nome" maxlength="120" autocomplete="off" />
+            @if (formulario.controls.nome.invalid) {
+              <mat-error>Informe o nome (até 120 caracteres).</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Posição</mat-label>
+            <mat-select formControlName="posicao">
+              @for (p of posicoes; track p.valor) {
+                <mat-option [value]="p.valor">{{ p.rotulo }}</mat-option>
+              }
+            </mat-select>
+            @if (formulario.controls.posicao.invalid) {
+              <mat-error>Escolha a posição.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Data de nascimento</mat-label>
+            <input matInput type="date" formControlName="dataNascimento" [max]="hoje" />
+            @if (formulario.controls.dataNascimento.invalid) {
+              <mat-error>Informe a data de nascimento.</mat-error>
+            }
+          </mat-form-field>
+
+          @if (podeEditar) {
+            <div class="acoes">
+              <button
+                mat-flat-button
+                type="submit"
+                [disabled]="salvando() || (formulario.pristine && !!id())"
+              >
+                {{ id() ? 'Salvar alterações' : 'Cadastrar atleta' }}
+              </button>
+            </div>
+          }
+        </form>
+      </section>
+
+      @if (podeEditar && atleta(); as a) {
+        <app-contrato-atleta [atletaId]="a.id" />
+      }
+    </div>
+
+    @if (atleta(); as a) {
+      <app-historico-cartoes [atletaId]="a.id" />
+    }
+  }
+}

@@ -1,0 +1,87 @@
+<app-gramado [compacto]="compacto()" [rotulo]="rotulo()">
+  @if (setasNaTela().length > 0 || setaNova()) {
+    <svg class="setas" viewBox="0 0 68 100" preserveAspectRatio="none" aria-hidden="true">
+      @for (s of setasNaTela(); track s.indice) {
+        @if (s.traco; as t) {
+          <path class="contorno" [attr.d]="t.linha" />
+          <path
+            class="linha"
+            [attr.d]="t.linha"
+            [attr.stroke]="t.cor"
+            [attr.stroke-dasharray]="t.tracejado || null"
+          />
+          <path class="ponta" [attr.d]="t.ponta" [attr.stroke]="t.cor" [attr.fill]="t.cor" />
+        }
+      }
+      @if (setaNova(); as t) {
+        <path class="linha nova" [attr.d]="t.linha" [attr.stroke]="t.cor" />
+        <path class="ponta nova" [attr.d]="t.ponta" [attr.stroke]="t.cor" [attr.fill]="t.cor" />
+      }
+    </svg>
+  }
+  @for (vaga of vagasNaTela(); track $index; let i = $index) {
+    <div
+      class="vaga"
+      [id]="prefixo() + '-' + i"
+      [style.left.%]="vaga.x"
+      [style.top.%]="100 - vaga.y"
+      cdkDropList
+      cdkDropListSortingDisabled
+      [cdkDropListData]="i"
+      [cdkDropListDisabled]="!editavel()"
+      (cdkDropListDropped)="soltou($event, i)"
+    >
+      @if (jogadores()[i]; as j) {
+        <button
+          type="button"
+          class="ocupada"
+          [class.selecionada]="selecionado() === j.id"
+          [class.livre-para-mover]="movendo() || desenhando()"
+          cdkDrag
+          [cdkDragData]="j.id"
+          [cdkDragDisabled]="!escalando()"
+          [attr.aria-label]="vaga.rotulo + ': ' + j.nome"
+          [attr.aria-pressed]="escalando() ? selecionado() === j.id : null"
+          [tabindex]="editavel() ? 0 : -1"
+          (click)="tocou($event, i)"
+          (pointerdown)="comecar($event, i, 'atleta')"
+          (pointermove)="arrastar($event)"
+          (pointerup)="terminar($event)"
+          (pointercancel)="cancelar()"
+          (keydown)="teclaNoAtleta($event, i)"
+        >
+          <app-jogador [jogador]="j" />
+        </button>
+      } @else {
+        <button
+          type="button"
+          class="livre"
+          [class.alvo]="selecionado() !== null"
+          [disabled]="!escalando()"
+          [attr.aria-label]="'Vaga ' + vaga.rotulo + ' livre'"
+          (click)="tocou($event, i)"
+        >
+          {{ vaga.rotulo }}
+        </button>
+      }
+    </div>
+  }
+  @if (desenhando()) {
+    @for (s of setasNaTela(); track s.indice) {
+      <button
+        type="button"
+        class="alca livre-para-mover"
+        [style.left.%]="s.ponto.x"
+        [style.top.%]="100 - s.ponto.y"
+        [attr.aria-label]="
+          'Ponta da seta: ' + s.descricao + '. Use as setas do teclado para ajustar, Delete remove.'
+        "
+        (pointerdown)="comecar($event, s.indice, 'ponta')"
+        (pointermove)="arrastar($event)"
+        (pointerup)="terminar($event)"
+        (pointercancel)="cancelar()"
+        (keydown)="teclaNaPonta($event, s.indice)"
+      ></button>
+    }
+  }
+</app-gramado>

@@ -1,0 +1,271 @@
+<header class="pagina-topo">
+  <div>
+    <h1>Catálogo de fontes</h1>
+    <p class="subtitulo">
+      De onde a IA busca informação.
+      @if (fontes(); as lista) {
+        @if (lista.length) {
+          {{ resumo().ativas }} de {{ resumo().total }} ativas, {{ resumo().relatorio }}
+          {{ resumo().relatorio === 1 ? 'alimenta' : 'alimentam' }} o relatório.
+        }
+      }
+    </p>
+  </div>
+  <div class="acoes-topo">
+    @if (podePausar) {
+      <a mat-stroked-button routerLink="/fontes"><app-icone nome="fonte" />Saúde das fontes</a>
+    }
+    @if (catalogo()?.podeAdicionar && !adicionando()) {
+      <button mat-flat-button type="button" (click)="abrirFormulario()">
+        <app-icone nome="mais" />Adicionar fonte
+      </button>
+    }
+  </div>
+</header>
+
+@if (erro(); as e) {
+  <p class="painel painel-corpo erro" role="alert"><app-icone nome="alerta" />{{ e }}</p>
+}
+
+@if (adicionando()) {
+  <section class="painel novo" aria-labelledby="titulo-nova">
+    <div class="painel-titulo">
+      <h2 id="titulo-nova">Nova fonte</h2>
+    </div>
+    <form class="painel-corpo formulario" [formGroup]="formulario" (ngSubmit)="adicionar()">
+      <fieldset class="tipos">
+        <legend>Tipo</legend>
+        <mat-button-toggle-group
+          class="segmentado"
+          formControlName="tipo"
+          aria-label="Tipo da fonte"
+          hideSingleSelectionIndicator
+        >
+          @for (t of tipos; track t.valor) {
+            <mat-button-toggle [value]="t.valor">{{ t.rotulo }}</mat-button-toggle>
+          }
+        </mat-button-toggle-group>
+        @if (padraoDoTipo(); as p) {
+          <p class="dica">
+            Confiança {{ confiancaDoTipo() }}: peso padrão {{ pesoEmPorcentagem(p.pesoPadrao) }},
+            nasce como “{{ rotuloModo(p.modoPadrao) }}”.
+            @if (p.modoFixoNaCriacao) {
+              Imprensa sempre começa só alertando; o gestor libera o relatório depois.
+            }
+          </p>
+        }
+      </fieldset>
+
+      <div class="grade">
+        <mat-form-field appearance="outline">
+          <mat-label>Nome</mat-label>
+          <input matInput formControlName="nome" autocomplete="off" />
+          @if (formulario.controls.nome.invalid) {
+            <mat-error>Dê um nome à fonte</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Como coletar</mat-label>
+          <mat-select formControlName="conector">
+            @for (c of conectores(); track c.codigo) {
+              <mat-option [value]="c.codigo">{{ c.descricao }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="largo">
+          <mat-label>URL</mat-label>
+          <input matInput formControlName="url" type="url" inputmode="url" autocomplete="off" />
+          @if (conectorAtual()?.exemploDeUrl; as exemplo) {
+            <mat-hint>Ex.: {{ exemplo }}</mat-hint>
+          }
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Peso de confiança</mat-label>
+          <input
+            matInput
+            formControlName="peso"
+            type="number"
+            min="0"
+            max="1"
+            step="0.05"
+            [placeholder]="padraoDoTipo() ? '' + padraoDoTipo()!.pesoPadrao : ''"
+          />
+          <mat-hint>De 0 a 1. Vazio: o padrão do tipo</mat-hint>
+          @if (formulario.controls.peso.invalid) {
+            <mat-error>Entre 0 e 1</mat-error>
+          }
+        </mat-form-field>
+        @if (!padraoDoTipo()?.modoFixoNaCriacao) {
+          <mat-form-field appearance="outline">
+            <mat-label>Modo de uso</mat-label>
+            <mat-select formControlName="modo">
+              <mat-option [value]="null">Padrão do tipo</mat-option>
+              @for (m of modos; track m.valor) {
+                <mat-option [value]="m.valor">{{ m.rotulo }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
+        <mat-form-field appearance="outline">
+          <mat-label>Horários de coleta</mat-label>
+          <input matInput formControlName="horarios" autocomplete="off" />
+          <mat-hint>Horas antes do jogo. Negativo é depois (ex.: -3)</mat-hint>
+        </mat-form-field>
+      </div>
+
+      <div class="termos">
+        <app-icone nome="alerta" />
+        <div>
+          <p>
+            O sistema só coleta por API ou feed RSS, nunca copiando páginas. Confira os termos de
+            uso do site: alguns proíbem o uso comercial do feed.
+          </p>
+          <mat-checkbox formControlName="direito">
+            Confirmo que o clube tem direito de coletar desta fonte
+          </mat-checkbox>
+          @if (formulario.controls.direito.touched && formulario.controls.direito.invalid) {
+            <p class="erro-campo" role="alert">Sem essa confirmação a fonte não é adicionada.</p>
+          }
+        </div>
+      </div>
+
+      @if (erroDoFormulario(); as e) {
+        <p class="erro-campo" role="alert">{{ e }}</p>
+      }
+      <div class="botoes">
+        <button mat-button type="button" (click)="fecharFormulario()">Cancelar</button>
+        <button mat-flat-button type="submit" [disabled]="salvando()">
+          {{ salvando() ? 'Conferindo a fonte…' : 'Adicionar' }}
+        </button>
+      </div>
+    </form>
+  </section>
+}
+
+@if (catalogo(); as c) {
+  <section class="painel quem" aria-labelledby="titulo-quem">
+    <div>
+      <h2 id="titulo-quem">Quem pode adicionar fontes</h2>
+      <p class="dica">Ajustar peso e modo é sempre do gestor. Pausar, do gestor e do analista.</p>
+    </div>
+    @if (ehGestor) {
+      <mat-button-toggle-group
+        class="segmentado"
+        aria-label="Quem pode adicionar fontes"
+        hideSingleSelectionIndicator
+        [value]="c.quemAdiciona"
+        (change)="definirQuem($event.value)"
+      >
+        @for (q of opcoesQuem; track q.valor) {
+          <mat-button-toggle [value]="q.valor">{{ q.rotulo }}</mat-button-toggle>
+        }
+      </mat-button-toggle-group>
+    } @else {
+      <strong class="selo neutro">{{ rotuloQuem(c.quemAdiciona) }}</strong>
+    }
+  </section>
+}
+
+@if (fontes(); as lista) {
+  @if (lista.length === 0 && (catalogo()?.podeAdicionar || podePausar)) {
+    <p class="painel painel-corpo vazio">
+      Nenhuma fonte ainda. Comece pela API do campeonato em
+      @if (ehGestor) {
+        <a routerLink="/clube/fonte">Montar pela fonte</a>
+      } @else {
+        “Montar pela fonte”
+      }
+      ou adicione o feed de um jornal.
+    </p>
+  } @else if (lista.length === 0) {
+    <p class="painel painel-corpo vazio">Seu perfil não acessa o catálogo deste clube.</p>
+  }
+  <ul class="fontes" aria-label="Fontes do clube">
+    @for (f of lista; track f.id) {
+      <li class="painel fonte" [class.pausada]="!f.ativa">
+        <div class="cabeca">
+          <div>
+            <h3>{{ f.nome }}</h3>
+            <a
+              class="site"
+              [href]="f.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              [title]="f.url ?? ''"
+            >
+              {{ site(f.url) }}
+            </a>
+          </div>
+          @if (podePausar) {
+            <mat-slide-toggle
+              [checked]="f.ativa"
+              (change)="alternar(f, $event.checked)"
+              [attr.aria-label]="(f.ativa ? 'Pausar ' : 'Ativar ') + f.nome"
+            />
+          }
+        </div>
+        <div class="selos">
+          <span class="selo tipo">{{ rotuloTipo(f.tipo) }}</span>
+          <span class="selo" [class.relatorio]="f.modoDeUso === 'ALIMENTA_RELATORIO'">
+            {{ rotuloModo(f.modoDeUso) }}
+          </span>
+          @if (!f.ativa) {
+            <span class="selo neutro">Pausada</span>
+          }
+        </div>
+        <div
+          class="peso"
+          [attr.aria-label]="'Peso de confiança ' + pesoEmPorcentagem(f.pesoDeConfianca)"
+        >
+          <span>Confiança</span>
+          <div class="trilho">
+            <div class="barra" [style.width.%]="f.pesoDeConfianca * 100"></div>
+          </div>
+          <strong>{{ pesoEmPorcentagem(f.pesoDeConfianca) }}</strong>
+        </div>
+        <p class="detalhe">
+          Coleta {{ descreverHorarios(f.antecedenciasMin) || 'sem horário' }} do jogo
+        </p>
+        <p class="detalhe">
+          @if (f.adicionadaPor) {
+            Adicionada por {{ f.adicionadaPor }}
+          } @else {
+            Criada pelo sistema ou antes do catálogo
+          }
+        </p>
+
+        @if (ajustando() === f.id) {
+          <form class="ajuste" [formGroup]="ajuste" (ngSubmit)="salvarAjuste(f)">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Peso (0 a 1)</mat-label>
+              <input matInput type="number" min="0" max="1" step="0.05" formControlName="peso" />
+            </mat-form-field>
+            <mat-button-toggle-group
+              class="segmentado"
+              formControlName="modo"
+              aria-label="Modo de uso"
+              hideSingleSelectionIndicator
+            >
+              @for (m of modos; track m.valor) {
+                <mat-button-toggle [value]="m.valor">{{ m.rotulo }}</mat-button-toggle>
+              }
+            </mat-button-toggle-group>
+            <div class="botoes">
+              <button mat-button type="button" (click)="ajustando.set(null)">Cancelar</button>
+              <button mat-flat-button type="submit">Salvar</button>
+            </div>
+          </form>
+        } @else if (ehGestor) {
+          <button mat-button type="button" class="ajustar" (click)="abrirAjuste(f)">
+            <app-icone nome="editar" />Ajustar peso e modo
+          </button>
+        }
+        @if (erroDoAjuste(); as falha) {
+          @if (falha.id === f.id) {
+            <p class="erro-campo" role="alert">{{ falha.texto }}</p>
+          }
+        }
+      </li>
+    }
+  </ul>
+}

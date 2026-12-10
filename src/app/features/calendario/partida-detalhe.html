@@ -1,0 +1,284 @@
+<a routerLink="/calendario" class="voltar"><app-icone nome="voltar" />Calendário</a>
+
+@if (naoEncontrada()) {
+  <section class="painel painel-corpo">
+    <h1>Partida não encontrada</h1>
+    <p class="subtitulo">Ela pode ter sido removida ou o link está errado.</p>
+  </section>
+} @else {
+  <header class="pagina-topo">
+    @if (partida(); as p) {
+      <div>
+        <h1>{{ p.mandante.nome }} × {{ p.visitante.nome }}</h1>
+        <p class="subtitulo">
+          {{ p.competicao.nome }} · {{ rotuloRodada(p.rodada) }} · {{ dataPorExtenso(p.dataHora) }}
+        </p>
+      </div>
+      <div class="topo-acoes">
+        <span class="situacao" [class]="p.situacao">{{ rotuloSituacao(p.situacao) }}</span>
+        @if (ehDoClube() && podeVerAdversario) {
+          <a mat-stroked-button [routerLink]="['/calendario/partidas', p.id, 'adversario']">
+            <app-icone nome="comparar" />
+            Adversário
+          </a>
+        }
+        @if (ehDoClube() && p.situacao !== 'ENCERRADA') {
+          <a mat-flat-button [routerLink]="['/calendario/partidas', p.id, 'relatorio']">
+            <app-icone nome="tabela" />
+            Relatório
+          </a>
+        }
+        @if (ehDoClube()) {
+          <a mat-stroked-button routerLink="/tatica" [queryParams]="{ partida: p.id }">
+            <app-icone nome="tatica" />
+            Escalação
+          </a>
+        }
+      </div>
+    } @else if (!id()) {
+      <div>
+        <h1>Nova partida</h1>
+        <p class="subtitulo">Ela entra no calendário como agendada.</p>
+      </div>
+    }
+  </header>
+
+  @if (!id() && competicoes().length === 0) {
+    <section class="painel painel-corpo">
+      <p class="subtitulo">
+        Cadastre uma competição antes de lançar partidas.
+        <a routerLink="/calendario/competicoes">Ir para competições</a>
+      </p>
+    </section>
+  } @else if (partida() || !id()) {
+    <div class="grade" [class.uma-coluna]="!partida()">
+      <section class="painel" aria-labelledby="titulo-dados">
+        <div class="painel-titulo"><h2 id="titulo-dados">Dados da partida</h2></div>
+        <form
+          class="painel-corpo formulario-grade"
+          [formGroup]="formulario"
+          (ngSubmit)="salvar()"
+          novalidate
+        >
+          <mat-form-field>
+            <mat-label>Competição</mat-label>
+            <mat-select formControlName="competicaoId">
+              @for (c of competicoes(); track c.id) {
+                <mat-option [value]="c.id">{{ c.nome }} {{ c.temporada }}</mat-option>
+              }
+            </mat-select>
+            @if (partida() && podeEditar) {
+              <mat-hint>A competição não muda depois do lançamento.</mat-hint>
+            }
+          </mat-form-field>
+
+          <div class="duas">
+            <mat-form-field>
+              <mat-label>Rodada</mat-label>
+              <input matInput type="number" min="1" formControlName="rodada" />
+              @if (formulario.controls.rodada.invalid) {
+                <mat-error>Rodada a partir de 1.</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>Descrição da rodada (opcional)</mat-label>
+              <input
+                matInput
+                formControlName="descricaoRodada"
+                maxlength="60"
+                placeholder="Ex.: Quartas de final"
+              />
+            </mat-form-field>
+          </div>
+
+          <div class="duas">
+            <mat-form-field>
+              <mat-label>Data</mat-label>
+              <input matInput type="date" formControlName="data" />
+              @if (formulario.controls.data.invalid) {
+                <mat-error>Informe a data.</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>Horário (Brasília)</mat-label>
+              <input matInput type="time" formControlName="hora" />
+              @if (formulario.controls.hora.invalid) {
+                <mat-error>Informe o horário.</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <div class="duas">
+            <app-seletor-time
+              rotulo="Mandante"
+              [controle]="formulario.controls.mandante"
+              [excluir]="idVisitante()"
+              [timeDoClube]="timeDoClube()"
+              [podeCadastrar]="podeEditar"
+            />
+            <app-seletor-time
+              rotulo="Visitante"
+              [controle]="formulario.controls.visitante"
+              [excluir]="idMandante()"
+              [timeDoClube]="timeDoClube()"
+              [podeCadastrar]="podeEditar"
+            />
+          </div>
+          @if (mesmosTimes()) {
+            <p class="erro" role="alert">Mandante e visitante precisam ser times diferentes.</p>
+          }
+
+          @if (podeEditar) {
+            <div class="acoes">
+              <button
+                mat-flat-button
+                type="submit"
+                [disabled]="salvando() || (partida() !== null && formulario.pristine)"
+              >
+                {{ partida() ? 'Salvar alterações' : 'Lançar partida' }}
+              </button>
+            </div>
+          }
+        </form>
+      </section>
+
+      @if (partida(); as p) {
+        <section class="painel" aria-labelledby="titulo-resultado">
+          <div class="painel-titulo">
+            <h2 id="titulo-resultado">Resultado</h2>
+            @if (p.resultadoManual) {
+              <span
+                class="lancamento-manual"
+                title="Lançado à mão e ainda não conferido por uma fonte. Não é dado oficial."
+              >
+                <app-icone nome="editar" />Lançamento manual
+              </span>
+            } @else if (origem(); as o) {
+              <app-selo-origem [origem]="o" />
+            }
+          </div>
+          <form
+            class="painel-corpo resultado"
+            [formGroup]="resultado"
+            (ngSubmit)="salvarResultado()"
+            novalidate
+          >
+            <mat-button-toggle-group
+              class="segmentado"
+              formControlName="situacao"
+              aria-label="Situação da partida"
+              hideSingleSelectionIndicator
+            >
+              @for (s of situacoes; track s.valor) {
+                <mat-button-toggle [value]="s.valor">{{ s.rotulo }}</mat-button-toggle>
+              }
+            </mat-button-toggle-group>
+
+            <div class="placar" [class.sem-placar]="!comPlacar()">
+              <div class="time">
+                <app-escudo-time
+                  tamanho="medio"
+                  [sigla]="p.mandante.sigla"
+                  [nosso]="p.mandante.id === timeDoClube()"
+                />
+                <span>{{ p.mandante.nome }}</span>
+              </div>
+              <div class="gols">
+                @if (comPlacar()) {
+                  <div class="contador">
+                    @if (podeEditar) {
+                      <button
+                        type="button"
+                        class="passo"
+                        aria-label="Tirar gol do mandante"
+                        (click)="ajustarGols('golsMandante', -1)"
+                      >
+                        <app-icone nome="menos" />
+                      </button>
+                    }
+                    <output aria-label="Gols do mandante">{{
+                      resultado.controls.golsMandante.value
+                    }}</output>
+                    @if (podeEditar) {
+                      <button
+                        type="button"
+                        class="passo"
+                        aria-label="Somar gol do mandante"
+                        (click)="ajustarGols('golsMandante', 1)"
+                      >
+                        <app-icone nome="mais" />
+                      </button>
+                    }
+                  </div>
+                  <span class="versus">×</span>
+                  <div class="contador">
+                    @if (podeEditar) {
+                      <button
+                        type="button"
+                        class="passo"
+                        aria-label="Tirar gol do visitante"
+                        (click)="ajustarGols('golsVisitante', -1)"
+                      >
+                        <app-icone nome="menos" />
+                      </button>
+                    }
+                    <output aria-label="Gols do visitante">{{
+                      resultado.controls.golsVisitante.value
+                    }}</output>
+                    @if (podeEditar) {
+                      <button
+                        type="button"
+                        class="passo"
+                        aria-label="Somar gol do visitante"
+                        (click)="ajustarGols('golsVisitante', 1)"
+                      >
+                        <app-icone nome="mais" />
+                      </button>
+                    }
+                  </div>
+                } @else {
+                  <span class="versus grande">×</span>
+                }
+              </div>
+              <div class="time">
+                <app-escudo-time
+                  tamanho="medio"
+                  [sigla]="p.visitante.sigla"
+                  [nosso]="p.visitante.id === timeDoClube()"
+                />
+                <span>{{ p.visitante.nome }}</span>
+              </div>
+            </div>
+
+            <p class="nota">
+              @if (comPlacar()) {
+                Ao marcar como encerrada, o placar fica no histórico do clube.
+              } @else {
+                Placar só em partidas em andamento ou encerradas.
+              }
+            </p>
+
+            @if (podeEditar) {
+              <div class="acoes">
+                <button mat-flat-button type="submit" [disabled]="salvando() || resultado.pristine">
+                  Salvar resultado
+                </button>
+              </div>
+            }
+          </form>
+        </section>
+      }
+    </div>
+
+    @if (partida(); as p) {
+      <app-cartoes-da-partida
+        [partida]="p"
+        [timeDoClube]="timeDoClube()"
+        [podeEditar]="podeLancarCartao"
+      />
+      @if (p.mandante.id === timeDoClube() || p.visitante.id === timeDoClube()) {
+        <app-minutos-da-partida class="minutos" [partida]="p" [podeEditar]="podeRegistrarMinutos" />
+      }
+    }
+  }
+}

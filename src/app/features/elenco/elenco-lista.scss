@@ -1,0 +1,166 @@
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 1rem 1.125rem;
+  border-bottom: 1px solid var(--gf-borda);
+}
+
+.busca {
+  flex: 1 1 14rem;
+}
+
+.seletor {
+  flex: 0 1 12rem;
+}
+
+.prefixo {
+  margin: 0 0.25rem 0 0.75rem;
+  color: var(--gf-tinta-suave);
+}
+
+.so-ativos {
+  margin-left: auto;
+}
+
+.aviso-erro {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0;
+  padding: 1rem 1.125rem;
+  color: var(--status-critico);
+}
+
+.atletas {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  padding: 0.75rem 1.125rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--gf-tinta-suave);
+  background: var(--gf-superficie-suave);
+  border-bottom: 1px solid var(--gf-borda);
+}
+
+td {
+  padding: 0.75rem 1.125rem;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--gf-borda-suave);
+}
+
+tbody tr:not(.vazio) {
+  cursor: pointer;
+  transition: background-color 0.12s;
+}
+
+tbody tr:not(.vazio):hover {
+  background: var(--gf-superficie-suave);
+}
+
+tr.inativo .camisa {
+  background: var(--gf-tinta-fraca);
+}
+
+.atleta {
+  display: flex;
+  gap: 0.875rem;
+  align-items: center;
+}
+
+.identificacao {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.nome {
+  font-size: 0.96875rem;
+  font-weight: 600;
+  color: var(--gf-tinta);
+  text-decoration: none;
+}
+
+.nome:hover {
+  text-decoration: underline;
+}
+
+.detalhe {
+  font-size: 0.8125rem;
+  color: var(--gf-tinta-suave);
+}
+
+.posicao-celular {
+  display: none;
+}
+
+.col-seta {
+  width: 3rem;
+  color: var(--gf-tinta-fraca);
+}
+
+.vazio td {
+  padding: 2rem 1.125rem;
+  color: var(--gf-tinta-suave);
+  text-align: center;
+  cursor: default;
+}
+
+mat-paginator {
+  border-radius: 0 0 var(--gf-raio) var(--gf-raio);
+}
+
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 48rem) {
+  .filtros {
+    padding: 0.75rem;
+  }
+
+  .seletor {
+    flex: 1 1 8rem;
+  }
+
+  thead,
+  .col-posicao,
+  .col-seta {
+    display: none;
+  }
+
+  .posicao-celular {
+    display: inline;
+  }
+
+  tbody tr:not(.vazio) {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 0.875rem;
+    border-bottom: 1px solid var(--gf-borda-suave);
+  }
+
+  tbody tr:not(.vazio) td {
+    padding: 0;
+    border: 0;
+  }
+}
+
+.acoes-topo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

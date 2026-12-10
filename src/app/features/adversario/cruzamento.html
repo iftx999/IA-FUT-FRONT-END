@@ -1,0 +1,86 @@
+<p class="apoio">
+  <app-icone nome="alerta" />
+  <span
+    >Apoio à decisão da comissão, não uma ordem. Cada ponto sai de um dado calculado pelo
+    sistema.</span
+  >
+</p>
+
+<div class="grupos">
+  @for (g of grupos(); track g.tipo) {
+    <section class="grupo {{ g.tipo }}" [attr.aria-labelledby]="'cruzamento-' + g.tipo">
+      <h3 [id]="'cruzamento-' + g.tipo">
+        {{ g.titulo }} <span class="quantos">{{ g.sugestoes.length }}</span>
+      </h3>
+      <ul>
+        @for (s of g.sugestoes; track s.posicao) {
+          <li [class.destaque]="s.mudanca !== null">
+            @if (s.mudanca; as tipo) {
+              <span class="marca-mudanca">{{ rotuloDaMudanca[tipo] }}</span>
+            }
+            <p>
+              {{ s.afirmacao.texto }}
+              @if (s.notas) {
+                <sup class="so-impressao">[{{ s.notas }}]</sup>
+              }
+            </p>
+            <div class="pe">
+              <app-selo-da-afirmacao
+                [selo]="s.afirmacao.selo"
+                [rotulo]="s.afirmacao.rotuloDoSelo"
+                [fontes]="s.fontes"
+              />
+              @if (podeDescartar()) {
+                <button
+                  type="button"
+                  class="descartar nao-imprime"
+                  [matMenuTriggerFor]="porque"
+                  [attr.aria-label]="'Descartar: ' + s.afirmacao.texto"
+                >
+                  Descartar
+                </button>
+                <mat-menu #porque="matMenu" xPosition="before">
+                  @for (m of motivos; track m.motivo) {
+                    <button
+                      mat-menu-item
+                      type="button"
+                      (click)="descartar.emit({ posicao: s.posicao, motivo: m.motivo })"
+                    >
+                      {{ m.rotulo }}
+                    </button>
+                  }
+                </mat-menu>
+              }
+            </div>
+          </li>
+        } @empty {
+          <li class="nada">{{ g.nada }}</li>
+        }
+      </ul>
+    </section>
+  }
+</div>
+
+@if (descartadas().length > 0) {
+  <details class="descartadas nao-imprime">
+    <summary>Descartadas pela comissão ({{ descartadas().length }})</summary>
+    <ul>
+      @for (s of descartadas(); track s.posicao) {
+        <li>
+          <div>
+            <p>{{ s.afirmacao.texto }}</p>
+            @if (s.descarte; as d) {
+              <small
+                >{{ rotuloDoMotivo(d.motivo) }} · {{ d.descartadaPor }},
+                {{ dataPorExtenso(d.descartadaEm) }}</small
+              >
+            }
+          </div>
+          @if (podeDescartar()) {
+            <button mat-button type="button" (click)="restaurar.emit(s.posicao)">Desfazer</button>
+          }
+        </li>
+      }
+    </ul>
+  </details>
+}

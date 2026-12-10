@@ -1,0 +1,242 @@
+<a class="voltar" routerLink="/calendario"><app-icone nome="voltar" />Calendário</a>
+<header class="pagina-topo">
+  <div>
+    <h1>Classificação</h1>
+    <p class="subtitulo">Calculada a partir dos resultados gravados no calendário</p>
+  </div>
+  @if (podeEditar && competicao()?.tipo === 'PONTOS_CORRIDOS') {
+    <a
+      mat-stroked-button
+      routerLink="/calendario/classificacao/regras"
+      [queryParams]="{ competicao: competicaoId() }"
+    >
+      <app-icone nome="ajustes" />Regras da tabela
+    </a>
+  }
+</header>
+
+@if (competicoes(); as lista) {
+  @if (lista.length === 0) {
+    <section class="painel vazio">
+      <p>Nenhuma competição cadastrada.</p>
+      <a mat-stroked-button routerLink="/calendario/competicoes">Cadastrar competição</a>
+    </section>
+  } @else {
+    <div class="filtros">
+      <mat-form-field class="campo-competicao" subscriptSizing="dynamic">
+        <mat-label>Competição</mat-label>
+        <mat-select [value]="competicaoId()" (selectionChange)="escolherCompeticao($event.value)">
+          @for (c of lista; track c.id) {
+            <mat-option [value]="c.id">{{ c.nome }} · {{ c.temporada }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      @if (competicao()?.tipo === 'PONTOS_CORRIDOS') {
+        <mat-button-toggle-group
+          class="segmentado"
+          [value]="mando()"
+          (change)="mudarMando($event.value)"
+          aria-label="Jogos considerados"
+        >
+          @for (m of mandos; track m.valor) {
+            <mat-button-toggle [value]="m.valor">{{ m.rotulo }}</mat-button-toggle>
+          }
+        </mat-button-toggle-group>
+        <mat-form-field class="campo-rodada" subscriptSizing="dynamic">
+          <mat-label>Até a rodada</mat-label>
+          <mat-select [value]="ateRodada()" (selectionChange)="mudarRodada($event.value)">
+            <mat-option [value]="null">Todas</mat-option>
+            @for (r of tabela()?.rodadas ?? []; track r) {
+              <mat-option [value]="r">Rodada {{ r }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+    </div>
+  }
+}
+
+@if (erro()) {
+  <p class="erro" role="alert"><app-icone nome="alerta" />Não foi possível carregar a tabela.</p>
+}
+
+@if (tabela(); as t) {
+  <section class="painel" aria-label="Tabela de classificação">
+    @if (t.linhas.length === 0) {
+      <p class="vazio">Nenhuma partida cadastrada nesta competição.</p>
+    } @else {
+      <div class="rolagem">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col" class="pos"><abbr title="Posição">#</abbr></th>
+              <th scope="col" class="time">Time</th>
+              <th scope="col" class="destaque-col"><abbr title="Pontos">P</abbr></th>
+              <th scope="col"><abbr title="Jogos">J</abbr></th>
+              <th scope="col"><abbr title="Vitórias">V</abbr></th>
+              <th scope="col"><abbr title="Empates">E</abbr></th>
+              <th scope="col"><abbr title="Derrotas">D</abbr></th>
+              <th scope="col"><abbr title="Gols pró">GP</abbr></th>
+              <th scope="col"><abbr title="Gols contra">GC</abbr></th>
+              <th scope="col"><abbr title="Saldo de gols">SG</abbr></th>
+              <th scope="col" class="ultimos-col">Últimos 5</th>
+              <th scope="col" class="pendurados-col">Pendurados</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (l of t.linhas; track l.time.id) {
+              <tr [class.nosso]="ehDoClube(l)" [class.proximo]="ehProximo(l)">
+                <td class="pos">
+                  <span
+                    class="faixa-zona"
+                    [style.background]="corDaLinha(l.posicao)"
+                    [attr.title]="nomeDaZona(l.posicao)"
+                  ></span>
+                  {{ l.posicao }}
+                </td>
+                <th scope="row" class="time">
+                  <a
+                    [routerLink]="['/calendario/times', l.time.id]"
+                    [queryParams]="{ competicao: t.competicaoId }"
+                  >
+                    <app-escudo-time [sigla]="l.time.sigla" [nosso]="ehDoClube(l)" />
+                    <span class="nome">{{ l.time.nome }}</span>
+                  </a>
+                  @if (ehDoClube(l)) {
+                    <span class="etiqueta">Seu clube</span>
+                  } @else if (ehProximo(l)) {
+                    @if (t.proximaPartidaId) {
+                      <a
+                        class="etiqueta proximo"
+                        [routerLink]="['/calendario/partidas', t.proximaPartidaId, 'relatorio']"
+                        [attr.aria-label]="
+                          'Próximo adversário: abrir o relatório de ' + l.time.nome
+                        "
+                        >Próximo adversário · relatório</a
+                      >
+                    } @else {
+                      <span class="etiqueta proximo">Próximo adversário</span>
+                    }
+                  }
+                </th>
+                <td class="destaque-col">{{ l.pontos }}</td>
+                <td>{{ l.jogos }}</td>
+                <td>{{ l.vitorias }}</td>
+                <td>{{ l.empates }}</td>
+                <td>{{ l.derrotas }}</td>
+                <td>{{ l.golsPro }}</td>
+                <td>{{ l.golsContra }}</td>
+                <td>{{ l.saldo > 0 ? '+' + l.saldo : l.saldo }}</td>
+                <td class="ultimos-col">
+                  <span
+                    class="ultimos"
+                    [attr.aria-label]="'Últimos jogos, do mais recente: ' + l.ultimos.join(', ')"
+                  >
+                    @for (r of l.ultimos; track $index) {
+                      <i [class]="r" [attr.title]="rotuloResultado[r]">{{ letra[r] }}</i>
+                    }
+                  </span>
+                </td>
+                <td class="pendurados-col">
+                  @if (ehDoClube(l)) {
+                    <span
+                      class="pendurados"
+                      [class.tem]="pendurados().length > 0"
+                      [matTooltip]="pendurados().join(', ')"
+                      [matTooltipDisabled]="pendurados().length === 0"
+                      >{{ pendurados().length }}</span
+                    >
+                  } @else {
+                    <span class="sem-dado" title="Disponível com a fonte externa (fase 2)">–</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    <footer class="legenda">
+      @if (t.zonas.length) {
+        <ul class="zonas" aria-label="Zonas da tabela">
+          @for (z of t.zonas; track z.inicio) {
+            <li><i [style.background]="corCss(z.cor)"></i>{{ z.nome }} ({{ faixa(z) }})</li>
+          }
+        </ul>
+      }
+      <p>
+        Desempate depois dos pontos: {{ criterios() || 'ordem alfabética' }}.
+        @if (t.mando !== 'GERAL') {
+          Só jogos como {{ t.mando === 'MANDANTE' ? 'mandante' : 'visitante' }}.
+        }
+        @if (t.ateRodada) {
+          Até a rodada {{ t.ateRodada }}.
+        }
+      </p>
+    </footer>
+  </section>
+}
+
+@if (tabela(); as t) {
+  @if (t.linhas.length && t.mando === 'GERAL' && !t.ateRodada) {
+    <app-cenario-da-tabela [competicaoId]="t.competicaoId" [podeEditar]="podeEditar" />
+  }
+}
+
+@if (chaves(); as c) {
+  @for (f of c.fases; track f.numero) {
+    <section class="painel fase" [attr.aria-labelledby]="'fase-' + f.numero">
+      <div class="painel-titulo">
+        <h2 [id]="'fase-' + f.numero">{{ f.descricao ?? 'Fase ' + f.numero }}</h2>
+      </div>
+      <ul class="confrontos">
+        @for (x of f.confrontos; track x.timeA.id + x.timeB.id) {
+          <li>
+            <div
+              class="lado"
+              [class.venceu]="x.vencedorId === x.timeA.id"
+              [class.nosso]="x.timeA.id === c.timeDoClubeId"
+            >
+              <app-escudo-time [sigla]="x.timeA.sigla" [nosso]="x.timeA.id === c.timeDoClubeId" />
+              <span>{{ x.timeA.nome }}</span>
+            </div>
+            <strong class="agregado" [attr.aria-label]="'Agregado ' + x.golsA + ' a ' + x.golsB">
+              {{ x.golsA }} <small>×</small> {{ x.golsB }}
+            </strong>
+            <div
+              class="lado direita"
+              [class.venceu]="x.vencedorId === x.timeB.id"
+              [class.nosso]="x.timeB.id === c.timeDoClubeId"
+            >
+              <span>{{ x.timeB.nome }}</span>
+              <app-escudo-time [sigla]="x.timeB.sigla" [nosso]="x.timeB.id === c.timeDoClubeId" />
+            </div>
+            <ol class="jogos">
+              @for (j of x.jogos; track j.id) {
+                <li>
+                  <a [routerLink]="['/calendario/partidas', j.id]">
+                    {{ dataPorExtenso(j.dataHora) }} ·
+                    {{ j.mandanteId === x.timeA.id ? x.timeA.sigla : x.timeB.sigla }}
+                    @if (j.golsMandante !== null) {
+                      {{ j.golsMandante }} × {{ j.golsVisitante }}
+                    } @else {
+                      ×
+                    }
+                    {{ j.mandanteId === x.timeA.id ? x.timeB.sigla : x.timeA.sigla }}
+                  </a>
+                </li>
+              }
+            </ol>
+            @if (x.encerrado && !x.vencedorId) {
+              <p class="nota">Agregado empatado: decisão por pênaltis não é registrada.</p>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+  } @empty {
+    <section class="painel">
+      <p class="vazio">Nenhuma partida cadastrada nesta competição.</p>
+    </section>
+  }
+}

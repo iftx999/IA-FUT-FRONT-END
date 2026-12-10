@@ -1,0 +1,146 @@
+<section class="painel" aria-labelledby="titulo-minutos">
+  <div class="painel-titulo">
+    <h2 id="titulo-minutos">Minutos jogados</h2>
+    @if (minutos(); as m) {
+      @if (m.comEscalacao) {
+        <span class="nota">
+          {{ m.duracaoMin }} min{{ m.duracaoRegistrada ? '' : ' (padrão)' }} ·
+          {{ m.substituicoes.length }} substituições
+        </span>
+      }
+    }
+  </div>
+
+  @if (minutos(); as m) {
+    @if (!m.comEscalacao) {
+      <p class="painel-corpo nota">
+        Os minutos saem da escalação.
+        <a routerLink="/tatica" [queryParams]="{ partida: partida().id }">Salve a escalação</a>
+        desta partida para vê-los.
+      </p>
+    } @else {
+      @if (m.inconsistencia) {
+        <p class="aviso" role="alert">
+          <app-icone nome="alerta" />{{ m.inconsistencia }}. Os minutos abaixo usam só a escalação;
+          corrija as substituições.
+        </p>
+      }
+      <ol class="linhas" aria-label="Tempo em campo de cada atleta">
+        @for (p of m.participacoes; track p.atletaId) {
+          <li [class.reserva]="!p.titular">
+            <span class="camisa">{{ sigla(p.atletaId) }}</span>
+            <span class="nome">{{ nome(p.atletaId) }}</span>
+            <span
+              class="faixa"
+              role="img"
+              [attr.aria-label]="'Do minuto ' + p.entrada + ' ao ' + p.saida"
+            >
+              <i
+                [style.left.%]="pos(p.entrada)"
+                [style.width.%]="pos(p.saida) - pos(p.entrada)"
+              ></i>
+              @if (p.expulso) {
+                <b class="vermelho" [style.left.%]="pos(p.saida)" title="Expulso"></b>
+              }
+            </span>
+            <span class="tempo">
+              @if (!p.titular) {
+                <small>{{ p.entrada }}'→</small>
+              } @else if (p.saida < m.duracaoMin) {
+                <small>→{{ p.saida }}'</small>
+              }
+              <strong>{{ p.minutos }}'</strong>
+            </span>
+          </li>
+        }
+      </ol>
+
+      @if (podeRegistrar() && !editando()) {
+        <div class="rodape">
+          <button mat-stroked-button type="button" (click)="editar()">
+            <app-icone nome="editar" />Registrar duração e substituições
+          </button>
+        </div>
+      } @else if (podeEditar() && !m.podeRegistrar) {
+        <p class="nota rodape">
+          As substituições entram quando a partida estiver em andamento ou encerrada.
+        </p>
+      }
+
+      @if (editando()) {
+        <form class="edicao" [formGroup]="formulario" (ngSubmit)="salvar()" novalidate>
+          <mat-form-field class="duracao">
+            <mat-label>Duração (min)</mat-label>
+            <input
+              matInput
+              type="number"
+              min="1"
+              [max]="duracaoMaxima"
+              formControlName="duracaoMin"
+            />
+            <mat-error>1 a {{ duracaoMaxima }}.</mat-error>
+          </mat-form-field>
+          <p class="nota">Inclua os acréscimos; prorrogação vai até 120 mais acréscimos.</p>
+
+          <div formArrayName="substituicoes" class="substituicoes">
+            @for (s of substituicoes.controls; track s; let i = $index) {
+              <div class="substituicao" [formGroupName]="i">
+                <mat-form-field class="minuto">
+                  <mat-label>Minuto</mat-label>
+                  <input
+                    matInput
+                    type="number"
+                    min="0"
+                    [max]="duracaoMaxima"
+                    formControlName="minuto"
+                  />
+                </mat-form-field>
+                <mat-form-field>
+                  <mat-label>Sai</mat-label>
+                  <mat-select formControlName="saiId">
+                    @for (id of escalados(); track id) {
+                      <mat-option [value]="id">{{ sigla(id) }} · {{ nome(id) }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+                <mat-form-field>
+                  <mat-label>Entra</mat-label>
+                  <mat-select formControlName="entraId">
+                    @for (id of m.reservas; track id) {
+                      <mat-option [value]="id">{{ sigla(id) }} · {{ nome(id) }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+                <button
+                  mat-icon-button
+                  type="button"
+                  [attr.aria-label]="'Tirar substituição ' + (i + 1)"
+                  (click)="tirar(i)"
+                >
+                  <app-icone nome="lixeira" />
+                </button>
+              </div>
+            }
+          </div>
+          @if (m.reservas.length > 0) {
+            <button mat-button type="button" (click)="adicionar()">
+              <app-icone nome="mais" />Adicionar substituição
+            </button>
+          } @else {
+            <p class="nota">A escalação não tem reservas.</p>
+          }
+
+          @if (erro(); as e) {
+            <p class="erro" role="alert">{{ e }}</p>
+          }
+          <div class="acoes">
+            <button mat-button type="button" (click)="editando.set(false)">Cancelar</button>
+            <button mat-flat-button type="submit" [disabled]="salvando()">Salvar minutos</button>
+          </div>
+        </form>
+      }
+    }
+  } @else {
+    <p class="painel-corpo nota">Carregando…</p>
+  }
+</section>

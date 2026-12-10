@@ -1,0 +1,341 @@
+<a class="voltar" [routerLink]="['/calendario/partidas', id()]"
+  ><app-icone nome="voltar" />Partida</a
+>
+
+@if (erro(); as mensagem) {
+  <p class="erro" role="alert"><app-icone nome="alerta" />{{ mensagem }}</p>
+} @else {
+  <header class="cabeca">
+    <div class="titulo">
+      <p class="sobretitulo">Dossiê do adversário</p>
+      <h1>{{ dossie()?.adversarioNome ?? 'Adversário' }}</h1>
+      @if (partida(); as p) {
+        <p class="subtitulo">
+          {{ p.mandante.nome }} × {{ p.visitante.nome }} · {{ p.competicao.nome }} ·
+          {{ rotuloRodada(p.rodada) }} · {{ dataPorExtenso(p.dataHora) }}
+        </p>
+      }
+    </div>
+    <div class="acoes">
+      @if (versoes().length > 1) {
+        <mat-form-field class="versao" subscriptSizing="dynamic">
+          <mat-label>Versão</mat-label>
+          <mat-select
+            [value]="dossie()?.id"
+            (selectionChange)="escolherVersao($event.value)"
+            aria-label="Versão do dossiê"
+          >
+            @for (v of versoes(); track v.id) {
+              <mat-option [value]="v.id">
+                Versão {{ v.versao }} · {{ dataPorExtenso(v.geradoEm) }}
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+      <a mat-stroked-button [routerLink]="['/calendario/partidas', id(), 'relatorio']">
+        <app-icone nome="tabela" />
+        Relatório
+      </a>
+      @if (versoes().length > 0) {
+        <button mat-flat-button type="button" (click)="gerar()" [disabled]="gerando()">
+          <app-icone nome="restaurar" />
+          {{ gerando() ? 'Gerando…' : 'Gerar nova versão' }}
+        </button>
+      }
+    </div>
+  </header>
+
+  @if (!carregando() && versoes().length === 0) {
+    <section class="painel vazio">
+      <app-icone nome="tabela" />
+      <h2>Nenhum dossiê gerado para esta partida</h2>
+      <p>
+        O dossiê reúne a forma, o desempenho, as formações e a situação dos jogadores do adversário,
+        calculados a partir das partidas e dos fatos verificados do clube. Cada geração vira uma
+        versão nova; as anteriores ficam guardadas.
+      </p>
+      <button mat-flat-button type="button" (click)="gerar()" [disabled]="gerando()">
+        {{ gerando() ? 'Gerando…' : 'Gerar dossiê' }}
+      </button>
+    </section>
+  }
+
+  @if (dossie(); as d) {
+    <p class="faixa">
+      <span class="etiqueta">Versão {{ d.versao }}</span>
+      <span
+        >Gerado {{ dataPorExtenso(d.geradoEm) }}. Números calculados por código, sem estimativa: o
+        que as fontes não entregam aparece como <em>sem dado</em>.</span
+      >
+    </p>
+
+    <section class="painel forma" aria-labelledby="titulo-forma">
+      <div class="painel-titulo">
+        <h2 id="titulo-forma">Forma recente</h2>
+        @if (d.forma.valor; as jogos) {
+          <span class="ultimos" aria-hidden="true">
+            @for (j of jogos; track j.partidaId) {
+              <i [class]="j.resultado">{{ letra[j.resultado] }}</i>
+            }
+          </span>
+        }
+      </div>
+      <div class="painel-corpo">
+        @if (d.forma.valor; as jogos) {
+          <ol class="jogos">
+            @for (j of jogos; track j.partidaId) {
+              <li>
+                <a [routerLink]="['/calendario/partidas', j.partidaId]" [class]="j.resultado">
+                  <span class="resultado" [attr.title]="rotuloResultado[j.resultado]">{{
+                    letra[j.resultado]
+                  }}</span>
+                  <span class="placar">{{ j.golsPro }}<small>×</small>{{ j.golsContra }}</span>
+                  <span class="oponente">
+                    <small>{{ j.mandante ? 'em casa contra' : 'fora contra' }}</small>
+                    <strong>{{ j.oponenteNome ?? 'Time não identificado' }}</strong>
+                  </span>
+                  <span class="quando">{{ dataPorExtenso(j.dataHora) }}</span>
+                </a>
+              </li>
+            }
+          </ol>
+        }
+        <app-origem-da-metrica [origens]="d.forma.origens" [semDado]="d.forma.semDado" />
+      </div>
+    </section>
+
+    <div class="desempenhos">
+      @for (item of desempenhos(); track item.titulo) {
+        <section class="painel desempenho" [attr.aria-label]="item.titulo">
+          <h2>{{ item.titulo }}</h2>
+          @if (item.metrica.valor; as n) {
+            <div class="numeros">
+              <div>
+                <strong>{{ n.jogos }}</strong><span>{{ n.jogos === 1 ? 'jogo' : 'jogos' }}</span>
+              </div>
+              <div>
+                <strong>{{ n.vitorias }}-{{ n.empates }}-{{ n.derrotas }}</strong
+                ><span>V-E-D</span>
+              </div>
+              <div>
+                <strong>{{ saldo(n) }}</strong><span>saldo</span>
+              </div>
+            </div>
+            <div
+              class="barra"
+              role="img"
+              [attr.aria-label]="
+                n.vitorias + ' vitórias, ' + n.empates + ' empates e ' + n.derrotas + ' derrotas'
+              "
+            >
+              @for (f of faixas(n); track f.resultado) {
+                @if (f.total > 0) {
+                  <span [class]="f.resultado" [style.width.%]="f.pct"></span>
+                }
+              }
+            </div>
+            <dl class="gols">
+              <div>
+                <dt>Gols pró</dt>
+                <dd>
+                  {{ n.golsPro }} <small>{{ media(n.mediaGolsPro) }} por jogo</small>
+                </dd>
+              </div>
+              <div>
+                <dt>Gols contra</dt>
+                <dd>
+                  {{ n.golsContra }} <small>{{ media(n.mediaGolsContra) }} por jogo</small>
+                </dd>
+              </div>
+            </dl>
+          }
+          <app-origem-da-metrica
+            [origens]="item.metrica.origens"
+            [semDado]="item.metrica.semDado"
+          />
+        </section>
+      }
+    </div>
+
+    <div class="grade">
+      <section class="painel" aria-labelledby="titulo-formacoes">
+        <div class="painel-titulo"><h2 id="titulo-formacoes">Formação</h2></div>
+        <div class="painel-corpo formacoes">
+          @if (d.formacoes.valor; as f) {
+            <div class="mais-usada">
+              <span class="desenho">{{ f.maisUsada.formacao }}</span>
+              <span
+                >Mais citada pelas fontes ·
+                {{ f.maisUsada.citacoes }}
+                {{ f.maisUsada.citacoes === 1 ? 'citação' : 'citações' }}</span
+              >
+            </div>
+            @if (f.variacoes.length > 0) {
+              <h3>Variações</h3>
+              <ul class="variacoes">
+                @for (v of f.variacoes; track v.formacao) {
+                  <li>
+                    <strong>{{ v.formacao }}</strong>
+                    <span>{{ v.citacoes }} {{ v.citacoes === 1 ? 'citação' : 'citações' }}</span>
+                  </li>
+                }
+              </ul>
+            }
+          }
+          <app-origem-da-metrica [origens]="d.formacoes.origens" [semDado]="d.formacoes.semDado" />
+          <h3>Mais utilizados</h3>
+          @if (d.maisUtilizados.valor; as nomes) {
+            <p>{{ nomes.join(', ') }}</p>
+          }
+          <app-origem-da-metrica
+            [origens]="d.maisUtilizados.origens"
+            [semDado]="d.maisUtilizados.semDado"
+          />
+        </div>
+      </section>
+
+      <section class="painel jogadores" aria-labelledby="titulo-jogadores">
+        <div class="painel-titulo">
+          <h2 id="titulo-jogadores">Jogadores citados pelas fontes</h2>
+          @if (desfalques() > 0) {
+            <span class="contagem critico"
+              >{{ desfalques() }} {{ desfalques() === 1 ? 'desfalque' : 'desfalques' }}</span
+            >
+          }
+        </div>
+        @if (d.jogadores.length === 0) {
+          <p class="nenhum">
+            Nenhuma fonte do clube citou lesão, suspensão ou retorno de jogador do adversário.
+          </p>
+        } @else {
+          <div class="rolagem">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Jogador</th>
+                  <th scope="col">Situação</th>
+                  <th scope="col" class="num">Minutos</th>
+                  <th scope="col" class="num">Part. em gol</th>
+                  <th scope="col" class="num">Cartões</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (j of d.jogadores; track j.nome) {
+                  <tr>
+                    <th scope="row">{{ j.nome }}</th>
+                    <td>
+                      @if (j.status.valor; as s) {
+                        <span class="situacao" [class]="grupoSituacao[s.situacao]">{{
+                          rotuloSituacao[s.situacao]
+                        }}</span>
+                        <span class="selo" [class]="grupoSelo[s.selo]">{{ s.rotuloDoSelo }}</span>
+                      } @else {
+                        <span class="sem" [attr.title]="j.status.semDado">sem dado</span>
+                      }
+                    </td>
+                    <td class="num">
+                      @if (j.minutos.valor !== null) {
+                        {{ j.minutos.valor }}
+                      } @else {
+                        <span class="sem" [attr.title]="j.minutos.semDado">sem dado</span>
+                      }
+                    </td>
+                    <td class="num">
+                      @if (j.participacoesEmGol.valor !== null) {
+                        {{ j.participacoesEmGol.valor }}
+                      } @else {
+                        <span class="sem" [attr.title]="j.participacoesEmGol.semDado"
+                          >sem dado</span
+                        >
+                      }
+                    </td>
+                    <td class="num">
+                      @if (j.cartoes.valor !== null) {
+                        {{ j.cartoes.valor }}
+                      } @else {
+                        <span class="sem" [attr.title]="j.cartoes.semDado">sem dado</span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <p class="nota">
+            Situação pelo fato mais recente de cada jogador, com o selo da verificação cruzada.
+            Minutos, gols e cartões do adversário só aparecem quando uma fonte do clube os entrega.
+          </p>
+        }
+      </section>
+    </div>
+
+    <section class="painel bola-parada" aria-labelledby="titulo-bola-parada">
+      <div class="painel-titulo"><h2 id="titulo-bola-parada">Bola parada</h2></div>
+      <div class="itens-bola">
+        <section class="item-bola" aria-labelledby="titulo-penaltis">
+          <h3 id="titulo-penaltis">Pênaltis</h3>
+          @if (d.bolaParada.penaltis.valor; as p) {
+            <p class="total">
+              <strong>{{ p.cobrancas }}</strong>
+              {{ p.cobrancas === 1 ? 'cobrança' : 'cobranças' }} na competição ·
+              <strong>{{ p.convertidas }}</strong>
+              {{ p.convertidas === 1 ? 'convertida' : 'convertidas' }}
+            </p>
+            <ol class="cobradores">
+              @for (c of p.cobradores; track c.nome; let primeiro = $first) {
+                <li>
+                  <span class="papel" [class.principal]="primeiro">{{
+                    primeiro ? 'Principal' : 'Alternativo'
+                  }}</span>
+                  <strong>{{ c.nome }}</strong>
+                  <span class="conversao"
+                    >{{ conversao(c) }} {{ c.cobrancas === 1 ? 'convertida' : 'convertidas' }}</span
+                  >
+                </li>
+              }
+            </ol>
+          }
+          <app-origem-da-metrica
+            [origens]="d.bolaParada.penaltis.origens"
+            [semDado]="d.bolaParada.penaltis.semDado"
+          />
+        </section>
+        <section class="item-bola" aria-labelledby="titulo-faltas">
+          <h3 id="titulo-faltas">Faltas</h3>
+          @if (d.bolaParada.faltas.valor; as cobradores) {
+            <ol class="cobradores">
+              @for (c of cobradores; track c.nome) {
+                <li>
+                  <strong>{{ c.nome }}</strong>
+                  <span class="conversao">{{ c.cobrancas }} cobranças · {{ c.gols }} gols</span>
+                </li>
+              }
+            </ol>
+          }
+          <app-origem-da-metrica
+            [origens]="d.bolaParada.faltas.origens"
+            [semDado]="d.bolaParada.faltas.semDado"
+          />
+        </section>
+        <section class="item-bola" aria-labelledby="titulo-escanteios">
+          <h3 id="titulo-escanteios">Escanteios</h3>
+          @if (d.bolaParada.escanteios.valor; as e) {
+            <ol class="cobradores">
+              @for (c of e.cobradores; track c.nome) {
+                <li>
+                  <strong>{{ c.nome }}</strong>
+                  <span class="conversao">{{ c.lado }} · {{ c.cobrancas }} cobranças</span>
+                </li>
+              }
+            </ol>
+          }
+          <app-origem-da-metrica
+            [origens]="d.bolaParada.escanteios.origens"
+            [semDado]="d.bolaParada.escanteios.semDado"
+          />
+        </section>
+      </div>
+    </section>
+  }
+}
