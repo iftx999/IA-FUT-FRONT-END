@@ -8,7 +8,7 @@ COPY src ./src
 RUN npm run build
 
 # Serve o site e repassa /api ao back-end. Roda sem administrador, na porta 8080.
-FROM nginxinc/nginx-unprivileged:1.29-alpine
+FROM nginxinc/nginx-unprivileged:1.31-alpine
 COPY infra/nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY infra/seguranca.conf /etc/nginx/seguranca.conf
 COPY --from=construcao /app/dist/frontend/browser /usr/share/nginx/html
