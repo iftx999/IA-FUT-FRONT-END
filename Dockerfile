@@ -8,7 +8,7 @@ COPY src ./src
 RUN npm run build
 
 # Serve o site e repassa /api ao back-end. Roda sem administrador, na porta 8080.
-FROM ghcr.io/nginx/nginx-unprivileged:1.30-alpine@sha256:46616058d7d2fc49ef4c690a474cff668ad5a97e161e1e76b71d66a764c24330
+FROM ghcr.io/nginx/nginx-unprivileged:1.31-alpine@sha256:0f745d7ec5cb09d75655840bbb697623f07feff3a35c5d9125c2275639c5bf55
 # Correções de segurança do sistema que a imagem oficial ainda não trouxe.
 USER root
 RUN apk upgrade --no-cache
