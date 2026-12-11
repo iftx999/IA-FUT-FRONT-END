@@ -1,32 +1,5 @@
-import { Page, expect, test } from '@playwright/test';
-import { api, entrar } from './apoio';
-
-const CAIXA = process.env['MAILPIT_URL'] ?? 'http://localhost:8025';
-
-/** Link mais novo que chegou para a pessoa na caixa de e-mail de teste. */
-async function linkPara(page: Page, email: string, assunto: RegExp): Promise<string> {
-  let link = '';
-  await expect
-    .poll(
-      async () => {
-        const busca = await page.request.get(
-          `${CAIXA}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`,
-        );
-        const { messages } = (await busca.json()) as {
-          messages: { ID: string; Subject: string }[];
-        };
-        const recebida = messages.find((m) => assunto.test(m.Subject));
-        if (!recebida) return '';
-        const inteira = await page.request.get(`${CAIXA}/api/v1/message/${recebida.ID}`);
-        const { Text } = (await inteira.json()) as { Text: string };
-        link = /\/definir-senha#[\w-]+/.exec(Text)?.[0] ?? '';
-        return link;
-      },
-      { timeout: 15_000 },
-    )
-    .not.toBe('');
-  return link;
-}
+import { expect, test } from '@playwright/test';
+import { api, entrar, linkPara } from './apoio';
 
 test('convite, perfil, troca e recuperação de senha, e fim do acesso (T037)', async ({
   page,

@@ -30,10 +30,13 @@ export class Sessao {
 
   private readonly tokenAcesso = signal<string | null>(null);
   private readonly usuarioAtual = signal<UsuarioResposta | null>(null);
+  private readonly precisaAtivar = signal(false);
   private renovacaoEmCurso: Observable<string> | null = null;
 
   readonly usuario = this.usuarioAtual.asReadonly();
   readonly autenticado = computed(() => this.usuarioAtual() !== null);
+  /** O perfil exige a verificação em duas etapas e a pessoa ainda está na tela de ativar. */
+  readonly deveAtivarDuasEtapas = this.precisaAtivar.asReadonly();
   readonly perfil = computed<Perfil | null>(() => this.usuarioAtual()?.perfil ?? null);
 
   token(): string | null {
@@ -45,11 +48,23 @@ export class Sessao {
     return perfil !== null && perfis.includes(perfil);
   }
 
-  entrar(email: string, senha: string): Observable<UsuarioResposta> {
-    return entrar(this.http, this.raiz, { body: { email, senha } }).pipe(
-      tap((r) => this.tokenAcesso.set(r.body.tokenAcesso)),
-      switchMap(() => this.carregarUsuario()),
+  /** @param codigo da verificação em duas etapas, só depois que o servidor pedir */
+  entrar(email: string, senha: string, codigo?: string): Observable<UsuarioResposta> {
+    const body = codigo ? { email, senha, codigo } : { email, senha };
+    return entrar(this.http, this.raiz, { body }).pipe(
+      switchMap((r) => this.adotar(r.body.tokenAcesso)),
     );
+  }
+
+  /** Passa a usar a sessão nova que o servidor devolveu (login, troca de senha, duas etapas). */
+  adotar(token: string): Observable<UsuarioResposta> {
+    this.tokenAcesso.set(token);
+    return this.carregarUsuario();
+  }
+
+  /** Libera as telas para quem acabou de ativar a verificação exigida e guardou os códigos. */
+  liberar(): void {
+    this.precisaAtivar.set(false);
   }
 
   /** Tenta retomar a sessão pelo cookie de renovação (ex.: ao recarregar a página). */
@@ -88,12 +103,17 @@ export class Sessao {
   limpar(): void {
     this.tokenAcesso.set(null);
     this.usuarioAtual.set(null);
+    this.precisaAtivar.set(false);
   }
 
   private carregarUsuario(): Observable<UsuarioResposta> {
     return obterUsuarioLogado(this.http, this.raiz).pipe(
       map((r) => r.body),
-      tap((usuario) => this.usuarioAtual.set(usuario)),
+      tap((usuario) => {
+        this.usuarioAtual.set(usuario);
+        // Só liga aqui: quem desliga é liberar(), para a tela dos códigos não sumir ao ativar.
+        if (usuario.deveAtivarDuasEtapas) this.precisaAtivar.set(true);
+      }),
     );
   }
 }

@@ -73,6 +73,14 @@ export type { ListarCartoesDaPartida$Params as ListarCartoesDaPartida$Params } f
 export { listarCartoesDaPartida as listarCartoesDaPartida } from './fn/disciplina/listar-cartoes-da-partida';
 export type { LancarCartao$Params as LancarCartao$Params } from './fn/disciplina/lancar-cartao';
 export { lancarCartao as lancarCartao } from './fn/disciplina/lancar-cartao';
+export type { ObterCopiaDosDados$Params as ObterCopiaDosDados$Params } from './fn/privacidade/obter-copia-dos-dados';
+export { obterCopiaDosDados as obterCopiaDosDados } from './fn/privacidade/obter-copia-dos-dados';
+export type { RegistrarPedidoDoTitular$Params as RegistrarPedidoDoTitular$Params } from './fn/privacidade/registrar-pedido-do-titular';
+export { registrarPedidoDoTitular as registrarPedidoDoTitular } from './fn/privacidade/registrar-pedido-do-titular';
+export type { ListarPedidosDoTitular$Params as ListarPedidosDoTitular$Params } from './fn/privacidade/listar-pedidos-do-titular';
+export { listarPedidosDoTitular as listarPedidosDoTitular } from './fn/privacidade/listar-pedidos-do-titular';
+export type { ConcluirPedidoDoTitular$Params as ConcluirPedidoDoTitular$Params } from './fn/privacidade/concluir-pedido-do-titular';
+export { concluirPedidoDoTitular as concluirPedidoDoTitular } from './fn/privacidade/concluir-pedido-do-titular';
 export type { ObterCargaDoAtleta$Params as ObterCargaDoAtleta$Params } from './fn/carga/obter-carga-do-atleta';
 export { obterCargaDoAtleta as obterCargaDoAtleta } from './fn/carga/obter-carga-do-atleta';
 export type { ResumirCarga$Params as ResumirCarga$Params } from './fn/carga/resumir-carga';
@@ -103,6 +111,16 @@ export type { ObterPoliticaDeSenha$Params as ObterPoliticaDeSenha$Params } from 
 export { obterPoliticaDeSenha as obterPoliticaDeSenha } from './fn/autenticacao/obter-politica-de-senha';
 export type { ObterUsuarioLogado$Params as ObterUsuarioLogado$Params } from './fn/autenticacao/obter-usuario-logado';
 export { obterUsuarioLogado as obterUsuarioLogado } from './fn/autenticacao/obter-usuario-logado';
+export type { ObterDuasEtapas$Params as ObterDuasEtapas$Params } from './fn/autenticacao/obter-duas-etapas';
+export { obterDuasEtapas as obterDuasEtapas } from './fn/autenticacao/obter-duas-etapas';
+export type { AtivarDuasEtapas$Params as AtivarDuasEtapas$Params } from './fn/autenticacao/ativar-duas-etapas';
+export { ativarDuasEtapas as ativarDuasEtapas } from './fn/autenticacao/ativar-duas-etapas';
+export type { RenovarCodigosDeRecuperacao$Params as RenovarCodigosDeRecuperacao$Params } from './fn/autenticacao/renovar-codigos-de-recuperacao';
+export { renovarCodigosDeRecuperacao as renovarCodigosDeRecuperacao } from './fn/autenticacao/renovar-codigos-de-recuperacao';
+export type { DesativarDuasEtapas$Params as DesativarDuasEtapas$Params } from './fn/autenticacao/desativar-duas-etapas';
+export { desativarDuasEtapas as desativarDuasEtapas } from './fn/autenticacao/desativar-duas-etapas';
+export type { IniciarDuasEtapas$Params as IniciarDuasEtapas$Params } from './fn/autenticacao/iniciar-duas-etapas';
+export { iniciarDuasEtapas as iniciarDuasEtapas } from './fn/autenticacao/iniciar-duas-etapas';
 export type { TrocarSenha$Params as TrocarSenha$Params } from './fn/autenticacao/trocar-senha';
 export { trocarSenha as trocarSenha } from './fn/autenticacao/trocar-senha';
 export type { ObterClube$Params as ObterClube$Params } from './fn/clube/obter-clube';
@@ -269,3 +287,5 @@ export type { ListarHistoricoDoUsuario$Params as ListarHistoricoDoUsuario$Params
 export { listarHistoricoDoUsuario as listarHistoricoDoUsuario } from './fn/usuarios/listar-historico-do-usuario';
 export type { ReativarUsuario$Params as ReativarUsuario$Params } from './fn/usuarios/reativar-usuario';
 export { reativarUsuario as reativarUsuario } from './fn/usuarios/reativar-usuario';
+export type { RemoverDuasEtapasDoUsuario$Params as RemoverDuasEtapasDoUsuario$Params } from './fn/usuarios/remover-duas-etapas-do-usuario';
+export { removerDuasEtapasDoUsuario as removerDuasEtapasDoUsuario } from './fn/usuarios/remover-duas-etapas-do-usuario';

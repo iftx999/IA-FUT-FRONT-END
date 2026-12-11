@@ -51,6 +51,9 @@
               <span>{{ u.email }}</span>
             </span>
             <span class="etiquetas">
+              @if (u.duasEtapas) {
+                <span class="situacao">Duas etapas</span>
+              }
               @if (situacaoDe(u); as s) {
                 <span class="situacao" [class.pendente]="u.situacao === 'CONVIDADO'">{{ s }}</span>
               }

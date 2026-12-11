@@ -23,11 +23,12 @@ import { mensagemDoErro } from '../../compartilhado/erro-da-api';
 import { Icone } from '../../compartilhado/icone';
 import { ROTULO_PERFIL, iniciais } from '../../core/auth/perfis';
 import { Sessao } from '../../core/auth/sessao';
+import { DuasEtapas } from './duas-etapas';
 
 /** Dados do próprio acesso e troca de senha (rota /minha-conta, todos os perfis). */
 @Component({
   selector: 'app-minha-conta',
-  imports: [ReactiveFormsModule, MatButton, CampoDeSenha, Icone],
+  imports: [ReactiveFormsModule, MatButton, CampoDeSenha, DuasEtapas, Icone],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="pagina-topo">
@@ -52,7 +53,7 @@ import { Sessao } from '../../core/auth/sessao';
           <form
             class="painel-corpo formulario-grade"
             [formGroup]="formulario"
-            (ngSubmit)="trocar(u.email)"
+            (ngSubmit)="trocar()"
             novalidate
           >
             <input type="email" autocomplete="username" [value]="u.email" readonly hidden />
@@ -79,6 +80,13 @@ import { Sessao } from '../../core/auth/sessao';
               </button>
             </div>
           </form>
+        </section>
+
+        <section class="painel" aria-labelledby="titulo-duas-etapas">
+          <div class="painel-titulo">
+            <h2 id="titulo-duas-etapas">Verificação em duas etapas</h2>
+          </div>
+          <app-duas-etapas class="painel-corpo" />
         </section>
       </div>
     }
@@ -150,7 +158,7 @@ export default class MinhaConta implements OnInit {
     });
   }
 
-  protected trocar(email: string): void {
+  protected trocar(): void {
     this.trocada.set(false);
     if (this.formulario.invalid) {
       this.formulario.markAllAsTouched();
@@ -160,7 +168,7 @@ export default class MinhaConta implements OnInit {
     this.enviando.set(true);
     this.erro.set(null);
     trocarSenha(this.http, this.raiz, { body: { senhaAtual: atual, senhaNova: nova } }).subscribe({
-      next: () => this.entrarDeNovo(email, nova),
+      next: (r) => this.continuar(r.body.tokenAcesso),
       error: (falha: unknown) => {
         this.enviando.set(false);
         this.erro.set(mensagemDoErro(falha, 'Não foi possível trocar a senha agora.'));
@@ -168,9 +176,9 @@ export default class MinhaConta implements OnInit {
     });
   }
 
-  /** A troca encerra todas as sessões, inclusive esta. */
-  private entrarDeNovo(email: string, senha: string): void {
-    this.sessao.entrar(email, senha).subscribe({
+  /** A troca encerra todas as sessões e devolve uma nova para esta tela. */
+  private continuar(token: string): void {
+    this.sessao.adotar(token).subscribe({
       next: () => {
         this.enviando.set(false);
         this.trocada.set(true);

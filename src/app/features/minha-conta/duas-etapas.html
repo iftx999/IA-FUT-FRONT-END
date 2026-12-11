@@ -1,0 +1,127 @@
+@switch (passo()) {
+  @case ('situacao') {
+    @if (estado(); as e) {
+      @if (!e.disponivel) {
+        <p class="texto">Este recurso ainda não está configurado no sistema.</p>
+      } @else if (ativa()) {
+        <p class="certo"><app-icone nome="confirmar" />Ativa</p>
+        <p class="texto">
+          Ao entrar, o sistema pede a senha e um código do seu aplicativo.
+          {{
+            e.codigosRestantes === 1
+              ? 'Resta 1 código de recuperação.'
+              : 'Restam ' + e.codigosRestantes + ' códigos de recuperação.'
+          }}
+        </p>
+        <div class="acoes">
+          <button mat-stroked-button type="button" (click)="ir('novos-codigos')">
+            Gerar códigos novos
+          </button>
+          @if (!e.obrigatorio) {
+            <button mat-button type="button" class="perigo" (click)="ir('desativar')">
+              Desativar
+            </button>
+          }
+        </div>
+      } @else {
+        <p class="texto">
+          Além da senha, o sistema pede um código do seu celular. Quem descobrir sua senha não
+          consegue entrar.
+        </p>
+        <div>
+          <button mat-flat-button type="button" (click)="ir('senha')">Ativar</button>
+        </div>
+      }
+    }
+  }
+  @case ('senha') {
+    <form [formGroup]="formularioDaSenha" (ngSubmit)="iniciar()" novalidate>
+      <p class="texto">Para começar, confirme a sua senha.</p>
+      <app-campo-de-senha [controle]="formularioDaSenha.controls.senha" />
+      <div class="acoes">
+        <button mat-flat-button type="submit" [disabled]="enviando()">Continuar</button>
+        <button mat-button type="button" (click)="ir('situacao')">Cancelar</button>
+      </div>
+    </form>
+  }
+  @case ('aplicativo') {
+    <ol>
+      <li>
+        Abra um aplicativo autenticador no celular, como Google Authenticator ou Microsoft
+        Authenticator.
+      </li>
+      <li>
+        Adicione uma conta lendo este QR code:
+        @if (inicio(); as i) {
+          <app-qr-code
+            class="qr"
+            [conteudo]="i.endereco"
+            rotulo="QR code para o aplicativo autenticador"
+          />
+        }
+        Se não der para ler, digite esta chave:
+        <code aria-label="Chave para o aplicativo">{{ chave() }}</code>
+        <a [href]="inicio()?.endereco">Está no celular? Abra no aplicativo</a>
+      </li>
+      <li>Digite aqui o código de 6 números que ele mostrar.</li>
+    </ol>
+  }
+  @case ('codigos') {
+    <p class="certo" role="status">
+      <app-icone nome="confirmar" />Guarde estes códigos. Eles não aparecem de novo.
+    </p>
+    <p class="texto">Sem o celular, use um deles no lugar do código. Cada um funciona uma vez.</p>
+    <ul class="codigos" aria-label="Códigos de recuperação">
+      @for (codigo of codigos(); track codigo) {
+        <li>{{ codigo }}</li>
+      }
+    </ul>
+    <div class="acoes">
+      <button mat-flat-button type="button" (click)="guardei()">Já guardei</button>
+      <button mat-stroked-button type="button" (click)="copiar()">
+        {{ copiado() ? 'Copiados' : 'Copiar' }}
+      </button>
+    </div>
+  }
+  @case ('novos-codigos') {
+    <p class="texto">Os códigos de recuperação atuais deixam de funcionar.</p>
+  }
+  @case ('desativar') {
+    <p class="texto">Você volta a entrar só com a senha.</p>
+  }
+}
+
+@if (passo() === 'aplicativo' || passo() === 'novos-codigos' || passo() === 'desativar') {
+  <form [formGroup]="formularioDoCodigo" (ngSubmit)="confirmar()" novalidate>
+    <mat-form-field>
+      <mat-label>Código</mat-label>
+      <input
+        matInput
+        formControlName="codigo"
+        autocomplete="one-time-code"
+        autocapitalize="characters"
+        [attr.inputmode]="passo() === 'aplicativo' ? 'numeric' : null"
+      />
+      @if (passo() !== 'aplicativo') {
+        <mat-hint>Do aplicativo ou de recuperação.</mat-hint>
+      }
+      <mat-error>Digite o código.</mat-error>
+    </mat-form-field>
+    <div class="acoes">
+      <button mat-flat-button type="submit" [disabled]="enviando()">
+        {{
+          passo() === 'aplicativo'
+            ? 'Ativar'
+            : passo() === 'desativar'
+              ? 'Desativar'
+              : 'Gerar códigos'
+        }}
+      </button>
+      <button mat-button type="button" (click)="ir('situacao')">Cancelar</button>
+    </div>
+  </form>
+}
+
+@if (erro(); as mensagem) {
+  <p class="erro" role="alert"><app-icone nome="alerta" />{{ mensagem }}</p>
+}

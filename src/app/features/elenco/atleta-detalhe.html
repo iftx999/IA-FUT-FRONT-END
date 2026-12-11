@@ -24,6 +24,13 @@
           </p>
         }
       </div>
+      @if (podeVerDados) {
+        <a mat-stroked-button class="alternar" [routerLink]="['/elenco', a.id, 'dados']">
+          <app-icone nome="cadeado" />{{
+            podeEditar ? 'Cópia dos dados' : 'Cópia dos dados de saúde'
+          }}
+        </a>
+      }
       @if (podeEditar) {
         <button
           mat-stroked-button

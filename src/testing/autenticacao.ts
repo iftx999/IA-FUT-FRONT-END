@@ -19,18 +19,18 @@ export function providersDeTeste(): (Provider | EnvironmentProviders)[] {
   ];
 }
 
-export function usuarioDeTeste(perfil: Perfil): UsuarioResposta {
-  return { id: '1', nome: 'Teste', email: 'teste@clube.dev', perfil };
+export function usuarioDeTeste(perfil: Perfil, deveAtivarDuasEtapas = false): UsuarioResposta {
+  return { id: '1', nome: 'Teste', email: 'teste@clube.dev', perfil, deveAtivarDuasEtapas };
 }
 
 /** Faz login simulado: responde ao POST de login e ao GET /me. */
-export function entrarComo(perfil: Perfil, token = 'token-1'): void {
+export function entrarComo(perfil: Perfil, token = 'token-1', deveAtivarDuasEtapas = false): void {
   const http = TestBed.inject(HttpTestingController);
   TestBed.inject(Sessao).entrar('teste@clube.dev', 'senha').subscribe();
   http
     .expectOne('/api/v1/auth/login')
     .flush({ tokenAcesso: token, tipo: 'Bearer', expiraEmSegundos: 900 });
-  http.expectOne('/api/v1/me').flush(usuarioDeTeste(perfil));
+  http.expectOne('/api/v1/me').flush(usuarioDeTeste(perfil, deveAtivarDuasEtapas));
 }
 
 /**

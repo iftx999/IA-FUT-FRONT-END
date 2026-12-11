@@ -1,0 +1,79 @@
+<a [routerLink]="['/elenco', id()]" class="voltar nao-imprime"><app-icone nome="voltar" />Atleta</a>
+
+@if (erro(); as mensagem) {
+  <p class="painel painel-corpo" role="alert">{{ mensagem }}</p>
+}
+
+@if (copia(); as c) {
+  <header class="pagina-topo">
+    <div>
+      <h1>{{ c.atleta }}</h1>
+      <p class="subtitulo">
+        {{ clinica ? 'Cópia dos dados de saúde' : 'Cópia dos dados pessoais' }}
+        {{ clube() ? 'guardados por ' + clube() : '' }} · {{ quando(c.geradaEm) }}
+      </p>
+    </div>
+    <div class="acoes nao-imprime">
+      @if (clinica) {
+        <a mat-stroked-button routerLink="/dados-pessoais">Ver pedidos</a>
+      } @else {
+        <a mat-stroked-button routerLink="/dados-pessoais" [queryParams]="{ atleta: id() }">
+          Registrar pedido
+        </a>
+      }
+      <button mat-flat-button type="button" (click)="imprimir()">
+        <app-icone nome="baixar" />Imprimir ou salvar em PDF
+      </button>
+    </div>
+  </header>
+
+  <p class="aviso nao-imprime">
+    <app-icone nome="cadeado" />
+    {{
+      clinica
+        ? 'Entregue só ao próprio atleta. Esta leitura ficou registrada na trilha de acesso.'
+        : 'Entregue só ao próprio atleta. A parte de saúde sai com o departamento médico.'
+    }}
+  </p>
+
+  <div class="secoes">
+    @for (s of c.secoes; track s.titulo) {
+      <section class="painel" [attr.aria-label]="s.titulo">
+        <div class="titulo">
+          <h2>{{ s.titulo }}</h2>
+          <p>{{ s.finalidade }}</p>
+        </div>
+        @if (s.linhas.length) {
+          <table>
+            <thead>
+              <tr>
+                @for (coluna of s.colunas; track coluna) {
+                  <th scope="col">{{ coluna }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (linha of s.linhas; track $index) {
+                <tr>
+                  @for (valor of linha; track $index) {
+                    <td [attr.data-coluna]="s.colunas[$index]">{{ valor }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else {
+          <p class="vazio">Nada registrado.</p>
+        }
+      </section>
+    }
+    <section class="painel" aria-label="Fora desta cópia">
+      <div class="titulo"><h2>Fora desta cópia</h2></div>
+      <ul>
+        @for (item of c.fora; track item) {
+          <li>{{ item }}</li>
+        }
+      </ul>
+    </section>
+  </div>
+}

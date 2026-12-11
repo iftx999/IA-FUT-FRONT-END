@@ -33,6 +33,11 @@ const ACOES: Record<EventoDeUsuarioResposta['tipo'], string> = {
   REATIVADO: 'Acesso devolvido',
   SENHA_TROCADA: 'Trocou a própria senha',
   SENHA_RECUPERADA: 'Recuperou a senha por e-mail',
+  DUAS_ETAPAS_ATIVADAS: 'Ativou a verificação em duas etapas',
+  DUAS_ETAPAS_DESATIVADAS: 'Desativou a verificação em duas etapas',
+  DUAS_ETAPAS_REMOVIDAS: 'Verificação em duas etapas removida',
+  CODIGOS_DE_RECUPERACAO_NOVOS: 'Gerou códigos de recuperação novos',
+  CODIGO_DE_RECUPERACAO_USADO: 'Usou um código de recuperação',
 };
 
 export function descricaoDo(evento: EventoDeUsuarioResposta): string {

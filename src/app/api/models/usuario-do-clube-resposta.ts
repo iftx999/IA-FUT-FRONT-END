@@ -7,6 +7,11 @@ export interface UsuarioDoClubeResposta {
    * Validade do convite, só para quem ainda não definiu a senha.
    */
   conviteVenceEm: (string | null);
+
+  /**
+   * Se a pessoa ativou a verificação em duas etapas.
+   */
+  duasEtapas: boolean;
   email: string;
   id: string;
   nome: string;

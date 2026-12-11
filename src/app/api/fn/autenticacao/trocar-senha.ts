@@ -7,24 +7,25 @@ import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
+import { TokenResposta } from '../../models/token-resposta';
 import { TrocarSenhaRequisicao } from '../../models/trocar-senha-requisicao';
 
 export interface TrocarSenha$Params {
       body: TrocarSenhaRequisicao
 }
 
-export function trocarSenha(http: HttpClient, rootUrl: string, params: TrocarSenha$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+export function trocarSenha(http: HttpClient, rootUrl: string, params: TrocarSenha$Params, context?: HttpContext): Observable<StrictHttpResponse<TokenResposta>> {
   const rb = new RequestBuilder(rootUrl, trocarSenha.PATH, 'post');
   if (params) {
     rb.body(params.body, 'application/json');
   }
 
   return http.request(
-    rb.build({ responseType: 'text', accept: '*/*', context })
+    rb.build({ responseType: 'json', accept: 'application/json', context })
   ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
-      return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
+      return r as StrictHttpResponse<TokenResposta>;
     })
   );
 }

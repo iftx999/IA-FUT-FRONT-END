@@ -1,0 +1,122 @@
+<header class="pagina-topo">
+  <div>
+    <h1>Dados pessoais</h1>
+    <p class="subtitulo">
+      Pedidos dos atletas para ver ou corrigir o que o clube guarda sobre eles
+    </p>
+  </div>
+  @if (gestor && !registrando()) {
+    <button mat-flat-button type="button" (click)="abrirRegistro()">
+      <app-icone nome="mais" />Registrar pedido
+    </button>
+  }
+</header>
+
+@if (aviso(); as texto) {
+  <p class="aviso" role="status">{{ texto }}</p>
+}
+
+@if (registrando()) {
+  <app-registrar-pedido
+    class="registro"
+    [atletaId]="atleta()"
+    (registrado)="aoRegistrar($event)"
+    (cancelado)="registrando.set(false)"
+  />
+}
+
+<section class="painel" aria-labelledby="titulo-pedidos">
+  <div class="painel-titulo">
+    <h2 id="titulo-pedidos">Pedidos</h2>
+    <mat-button-toggle-group
+      class="segmentado"
+      [value]="abertos()"
+      (change)="mudarVisao($event.value)"
+      aria-label="Quais pedidos mostrar"
+      hideSingleSelectionIndicator
+    >
+      <mat-button-toggle [value]="true">Abertos</mat-button-toggle>
+      <mat-button-toggle [value]="false">Concluídos</mat-button-toggle>
+    </mat-button-toggle-group>
+  </div>
+
+  @if (erro()) {
+    <p class="vazio" role="alert">Não foi possível carregar os pedidos. Recarregue a página.</p>
+  } @else if (pagina(); as p) {
+    <ul>
+      @for (pedido of p.itens; track pedido.id) {
+        <li>
+          <div class="linha">
+            <div class="pedido">
+              <strong>{{ pedido.atletaNome }}</strong>
+              <span>
+                {{ rotulo[pedido.tipo] }} · chegou em {{ dataBr(pedido.recebidoEm) }} · registrado
+                por {{ pedido.registradoPor }}
+              </span>
+              @if (pedido.detalhe; as detalhe) {
+                <p>{{ detalhe }}</p>
+              }
+              @if (pedido.resposta; as resposta) {
+                <p class="resposta">
+                  <b>{{ pedido.situacao === 'ATENDIDO' ? 'Atendido' : 'Recusado' }}</b>
+                  @if (pedido.concluidoEm; as quando) {
+                    em {{ diaDe(quando) }} por {{ pedido.concluidoPor }}:
+                  }
+                  {{ resposta }}
+                </p>
+              }
+            </div>
+            @if (pedido.situacao === 'ABERTO') {
+              <div class="lado">
+                <span class="prazo" [class.vencido]="pedido.vencido">
+                  {{ dataBr(pedido.prazo) }} · {{ rotuloPrazo(pedido.prazo) }}
+                </span>
+                <div class="botoes">
+                  @if (pedido.tipo === 'ACESSO') {
+                    <a mat-stroked-button [routerLink]="['/elenco', pedido.atletaId, 'dados']">
+                      {{ gestor ? 'Abrir cópia' : 'Abrir parte de saúde' }}
+                    </a>
+                  } @else if (gestor) {
+                    <a mat-stroked-button [routerLink]="['/elenco', pedido.atletaId]">
+                      Abrir atleta
+                    </a>
+                  }
+                  @if (gestor) {
+                    <button
+                      mat-stroked-button
+                      type="button"
+                      [attr.aria-expanded]="concluindo() === pedido.id"
+                      (click)="alternarConclusao(pedido.id)"
+                    >
+                      {{ concluindo() === pedido.id ? 'Fechar' : 'Concluir' }}
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+          @if (concluindo() === pedido.id) {
+            <app-concluir-pedido
+              class="conclusao"
+              [pedidoId]="pedido.id"
+              (concluido)="aoConcluir($event)"
+            />
+          }
+        </li>
+      } @empty {
+        <li class="vazio">
+          {{ abertos() ? 'Nenhum pedido esperando resposta.' : 'Nenhum pedido concluído ainda.' }}
+        </li>
+      }
+    </ul>
+    @if (p.totalPaginas > 1) {
+      <mat-paginator
+        [length]="p.totalItens"
+        [pageSize]="p.tamanho"
+        [pageIndex]="p.pagina"
+        [hidePageSize]="true"
+        (page)="mudarPagina($event)"
+      />
+    }
+  }
+</section>

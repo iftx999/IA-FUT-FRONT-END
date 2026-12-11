@@ -63,6 +63,31 @@
         }
       }
     </div>
+
+    @if (usuario().duasEtapas && !euMesmo()) {
+      <div class="acesso">
+        @if (removendo()) {
+          <p>
+            Use se a pessoa perdeu o celular e os códigos. Ela sai de todos os aparelhos e volta a
+            entrar só com a senha.
+          </p>
+          <button
+            mat-flat-button
+            type="button"
+            class="perigo"
+            [disabled]="ocupado()"
+            (click)="removerDuasEtapas()"
+          >
+            Confirmar remoção
+          </button>
+          <button mat-button type="button" (click)="removendo.set(false)">Voltar</button>
+        } @else {
+          <button mat-button type="button" class="encerrar" (click)="removendo.set(true)">
+            Remover verificação em duas etapas
+          </button>
+        }
+      </div>
+    }
   </section>
 
   <section class="historico" aria-label="Histórico do acesso">

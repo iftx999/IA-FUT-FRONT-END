@@ -54,6 +54,7 @@ export default class AtletaDetalhe implements OnInit {
   private readonly router = inject(Router);
   private readonly avisos = inject(MatSnackBar);
   protected readonly podeEditar = inject(Sessao).temPerfil(['GESTOR']);
+  protected readonly podeVerDados = inject(Sessao).temPerfil(['GESTOR', 'MEDICO']);
 
   /** Vem da rota (:id). Ausente no cadastro. */
   readonly id = input<string>();

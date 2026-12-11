@@ -43,6 +43,7 @@ describe('App', () => {
       'Fatos verificados',
       'Clube',
       'Usuários',
+      'Dados pessoais',
       'Acessos médicos',
     ]);
     expect(el.querySelector('.usuario')?.textContent).toContain('Gestor');
@@ -78,6 +79,7 @@ describe('App', () => {
       'Disciplina',
       'Dep. médico',
       'Calendário',
+      'Dados pessoais',
     ]);
   });
 });

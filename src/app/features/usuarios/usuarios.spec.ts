@@ -12,6 +12,7 @@ const EU: UsuarioDoClubeResposta = {
   perfil: 'GESTOR',
   situacao: 'ATIVO',
   conviteVenceEm: null,
+  duasEtapas: false,
 };
 const ANA: UsuarioDoClubeResposta = {
   ...EU,

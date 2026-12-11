@@ -430,6 +430,19 @@ a {
 
 /* Impressão (relatório em PDF): só o conteúdo, em fundo branco, sem barras nem menus abertos. */
 @media print {
+  /* Papel é sempre claro, mesmo com o app no modo escuro. */
+  html.tema-escuro {
+    color-scheme: light;
+    --gf-superficie: #ffffff;
+    --gf-superficie-suave: #f6faf7;
+    --gf-tinta: #10201b;
+    --gf-tinta-suave: #5a6b64;
+    --gf-tinta-fraca: #9aaba3;
+    --gf-borda: #dde5df;
+    --gf-borda-suave: #edf1ee;
+    --gf-trilho: #e9f0ec;
+  }
+
   .cdk-overlay-container {
     display: none !important;
   }

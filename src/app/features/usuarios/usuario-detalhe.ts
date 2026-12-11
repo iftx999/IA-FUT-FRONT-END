@@ -22,6 +22,7 @@ import { desativarUsuario } from '../../api/fn/usuarios/desativar-usuario';
 import { listarHistoricoDoUsuario } from '../../api/fn/usuarios/listar-historico-do-usuario';
 import { reativarUsuario } from '../../api/fn/usuarios/reativar-usuario';
 import { reenviarConvite } from '../../api/fn/usuarios/reenviar-convite';
+import { removerDuasEtapasDoUsuario } from '../../api/fn/usuarios/remover-duas-etapas-do-usuario';
 import { ConviteResposta, EventoDeUsuarioResposta, UsuarioDoClubeResposta } from '../../api/models';
 import { mensagemDoErro } from '../../compartilhado/erro-da-api';
 import { Icone } from '../../compartilhado/icone';
@@ -69,6 +70,7 @@ export class UsuarioDetalhe implements OnInit {
   protected readonly historico = signal<readonly EventoDeUsuarioResposta[] | null>(null);
   protected readonly ocupado = signal(false);
   protected readonly confirmando = signal(false);
+  protected readonly removendo = signal(false);
   protected readonly erro = signal<string | null>(null);
   protected readonly convidado = computed(() => this.usuario().situacao === 'CONVIDADO');
 
@@ -138,6 +140,17 @@ export class UsuarioDetalhe implements OnInit {
     );
   }
 
+  protected removerDuasEtapas(): void {
+    this.agir(
+      removerDuasEtapasDoUsuario(this.http, this.raiz, { id: this.usuario().id }).pipe(
+        map(({ body }) => ({
+          usuario: body,
+          aviso: `${body.nome} volta a entrar só com a senha.`,
+        })),
+      ),
+    );
+  }
+
   private agir(acao: Observable<Mudanca>): void {
     this.ocupado.set(true);
     this.erro.set(null);
@@ -145,6 +158,7 @@ export class UsuarioDetalhe implements OnInit {
       next: (mudanca) => {
         this.ocupado.set(false);
         this.confirmando.set(false);
+        this.removendo.set(false);
         this.mudou.emit(mudanca);
         this.carregarHistorico();
       },

@@ -30,6 +30,16 @@ describe('guards de rota', () => {
     expect(await navegar('/login')).toBe('/inicio');
   });
 
+  it('quem precisa ativar as duas etapas não sai da tela de ativar', async () => {
+    entrarComo('MEDICO', 't', true);
+    expect(await navegar('/departamento-medico')).toBe('/ativar-duas-etapas');
+  });
+
+  it('quem não precisa não cai na tela de ativar', async () => {
+    entrarComo('ANALISTA');
+    expect(await navegar('/ativar-duas-etapas')).toBe('/inicio');
+  });
+
   it.each<[Perfil, string]>([
     ['GESTOR', '/usuarios'],
     ['COMISSAO_TECNICA', '/acesso-negado'],

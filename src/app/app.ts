@@ -9,7 +9,7 @@ import { Estrutura } from './layout/estrutura';
   imports: [RouterOutlet, Estrutura],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (sessao.usuario()) {
+    @if (sessao.usuario() && !sessao.deveAtivarDuasEtapas()) {
       <app-estrutura><router-outlet /></app-estrutura>
     } @else {
       <router-outlet />

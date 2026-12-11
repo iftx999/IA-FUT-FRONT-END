@@ -7,6 +7,7 @@ import {
   providersDeTeste,
   usuarioDeTeste,
 } from '../../../testing/autenticacao';
+import { Sessao } from '../../core/auth/sessao';
 import MinhaConta from './minha-conta';
 
 describe('MinhaConta', () => {
@@ -17,6 +18,12 @@ describe('MinhaConta', () => {
     const fixture = TestBed.createComponent(MinhaConta);
     fixture.detectChanges();
     http.expectOne('/api/v1/auth/senha/politica').flush({ tamanhoMinimo: 10 });
+    http.expectOne('/api/v1/me/segundo-fator').flush({
+      disponivel: true,
+      obrigatorio: false,
+      ativadoEm: null,
+      codigosRestantes: 0,
+    });
     fixture.detectChanges();
     const trocar = (atual: string, nova: string) => {
       formularioDe(fixture).setValue({ atual, nova });
@@ -26,19 +33,16 @@ describe('MinhaConta', () => {
     return { http, fixture, trocar, texto: () => fixture.nativeElement.textContent as string };
   }
 
-  it('troca a senha e entra de novo com a nova', () => {
+  it('troca a senha e segue com a sessão nova', () => {
     const { http, fixture, trocar, texto } = montar();
     trocar('a senha antiga', 'curta');
     http.expectNone('/api/v1/me/senha');
 
     trocar('a senha antiga', 'uma frase comprida');
-    http.expectOne('/api/v1/me/senha').flush(null, { status: 204, statusText: 'ok' });
-    const login = http.expectOne('/api/v1/auth/login');
-    expect(login.request.body).toEqual({
-      email: 'teste@clube.dev',
-      senha: 'uma frase comprida',
-    });
-    login.flush({ tokenAcesso: 't2', tipo: 'Bearer', expiraEmSegundos: 900 });
+    http
+      .expectOne('/api/v1/me/senha')
+      .flush({ tokenAcesso: 't2', tipo: 'Bearer', expiraEmSegundos: 900 });
+    expect(TestBed.inject(Sessao).token()).toBe('t2');
     http.expectOne('/api/v1/me').flush(usuarioDeTeste('ANALISTA'));
     fixture.detectChanges();
     expect(texto()).toContain('Senha trocada');

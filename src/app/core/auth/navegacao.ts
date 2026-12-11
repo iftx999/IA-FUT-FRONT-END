@@ -52,6 +52,12 @@ export const MENU: readonly ItemDeMenu[] = [
   { rota: '/clube', rotulo: 'Clube', icone: 'clube', perfis: ['GESTOR'] },
   { rota: '/usuarios', rotulo: 'Usuários', icone: 'usuarios', perfis: ['GESTOR'] },
   {
+    rota: '/dados-pessoais',
+    rotulo: 'Dados pessoais',
+    icone: 'cadeado',
+    perfis: ['GESTOR', 'MEDICO'],
+  },
+  {
     rota: '/departamento-medico/acessos',
     rotulo: 'Acessos médicos',
     icone: 'historico',

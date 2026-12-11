@@ -1,6 +1,11 @@
 import { inject } from '@angular/core';
 import { ActivatedRouteSnapshot, Router, Routes, UrlTree } from '@angular/router';
-import { anonimoGuard, autenticadoGuard, perfilGuard } from './core/auth/guards';
+import {
+  anonimoGuard,
+  ativarDuasEtapasGuard,
+  autenticadoGuard,
+  perfilGuard,
+} from './core/auth/guards';
 import { Perfil, rotaInicial } from './core/auth/perfis';
 import { Sessao } from './core/auth/sessao';
 
@@ -23,6 +28,12 @@ export const routes: Routes = [
     path: 'definir-senha',
     title: `Definir a senha · ${TITULO}`,
     loadComponent: () => import('./features/login/definir-senha'),
+  },
+  {
+    path: 'ativar-duas-etapas',
+    title: `Verificação em duas etapas · ${TITULO}`,
+    canActivate: [ativarDuasEtapasGuard],
+    loadComponent: () => import('./features/login/ativar-duas-etapas'),
   },
   {
     path: 'acesso-negado',
@@ -62,6 +73,20 @@ export const routes: Routes = [
         path: 'elenco/:id',
         title: `Atleta · ${TITULO}`,
         loadComponent: () => import('./features/elenco/atleta-detalhe'),
+      },
+      {
+        path: 'elenco/:id/dados',
+        title: `Cópia dos dados · ${TITULO}`,
+        canActivate: [perfilGuard],
+        data: { perfis: ['GESTOR', 'MEDICO'] satisfies Perfil[] },
+        loadComponent: () => import('./features/privacidade/copia-dos-dados'),
+      },
+      {
+        path: 'dados-pessoais',
+        title: `Dados pessoais · ${TITULO}`,
+        canActivate: [perfilGuard],
+        data: { perfis: ['GESTOR', 'MEDICO'] satisfies Perfil[] },
+        loadComponent: () => import('./features/privacidade/pedidos'),
       },
       {
         path: 'tatica',
